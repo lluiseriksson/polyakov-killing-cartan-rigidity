@@ -715,20 +715,24 @@ def run_all_certificates() -> dict:
         m_crit = N + 1
         rsk_sum = sum(f_cache[lam] ** 2 for lam in all_parts[m_crit] if len(lam) <= N)
         assert rsk_sum == math.factorial(m_crit) - 1
-        # Compute exact L=2 trace difference through degree N directly from monomial expectations
+        # Compute exact L=2 trace difference through degree N directly from Toeplitz-Bessel determinants Z_q(h):
+        # Z_q(h) = det(I_{j-k+q}(h)) = sum_{k>=0} (h/2)^{2k+qN} / (k!(k+qN)!) * E_{SU(N)}[chi^{k+qN} conj(chi)^k]
+        Z0_tb = poly_det([[bessel_series(abs(j - k), 1, N) for k in range(N)] for j in range(N)], N)
+        Z1_tb = poly_det([[bessel_series(abs(j - k + 1), 1, N) for k in range(N)] for j in range(N)], N)
         tr2_u = [Fraction(0)] * (N + 1)
         tr2_su = [Fraction(0)] * (N + 1)
         for a in range(N + 1):
             for b in range(N + 1 - a):
                 deg_ab = a + b
                 if a == b:
-                    val = sum(f_cache[lam] ** 2 for lam in all_parts[a] if len(lam) <= N)
+                    val = Z0_tb[2 * a] * (2 ** (2 * a)) * (math.factorial(a) ** 2)
                     term = Fraction(val * val, math.factorial(a) * math.factorial(b))
                     tr2_u[deg_ab] += term
                     tr2_su[deg_ab] += term
                 elif abs(a - b) == N:
-                    # (N,0) and (0,N) each have exact SU(N) expectation 1
-                    tr2_su[deg_ab] += Fraction(1, math.factorial(a) * math.factorial(b))
+                    k_min = min(a, b)
+                    val = Z1_tb[deg_ab] * (2 ** deg_ab) * math.factorial(k_min) * math.factorial(k_min + N)
+                    tr2_su[deg_ab] += Fraction(val * val, math.factorial(a) * math.factorial(b))
         diff_su = [su - u for su, u in zip(tr2_su, tr2_u)]
         assert all(diff_su[k] == 0 for k in range(N))
         assert diff_su[N] == Fraction(2, math.factorial(N))

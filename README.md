@@ -13,7 +13,7 @@ Companion open-source verification repository (MIT License) for the paper:
 3. **Exact Large-$N$ Painlevé II / Ferrari–Spohn Scaling Law for $\mathrm{SO}(N)$ (Theorem 3):**
    $$\lim_{N\to\infty} N^2\bigl(1 - \kappa_c(\mathrm{SO}(N),\mathbf{N})\bigr) = 8\,\mathcal{C}_{\mathrm{TW}} = 3.2986933626\ldots, \qquad \lim_{N\to\infty}\Delta\Phi(\mathrm{SO}(N),\mathbf{N}) = \mathcal{C}_{\mathrm{TW}} = 0.4123366703\ldots,$$
    where $\mathcal{C}_{\mathrm{TW}} = \max_{s\in\mathbb{R}}\log\det(I+\mathcal{A}_s)$ is attained uniquely (proved via Miura transform $u = q' + q^2$) at $s^* = -1.8729287041\ldots$.
-4. **Non-Perturbative $\mathbb{Z}^d$ Lattice Deconfinement & 1D Transfer Operators (Theorems 4 & 5):** Self-contained positive-spectrum Hubbard–Stratonovich upper bound, FSS reflection-positivity infrared bound + convexity bridge establishing unconditional $3$D spontaneous $\mathbb{Z}_2$ center-symmetry breaking strictly below $\kappa_{\mathrm{sp}} = 1$ for even orthogonal groups $\mathrm{SO}(2n)$ (asymptotically via $2\mathcal{C}_{\mathrm{TW}} = 0.82467 > 0.72051 \ge \vartheta_3$, and explicitly for $\mathrm{SO}(4), \mathrm{SO}(6), \mathrm{SO}(8)$), Biskup–Chayes high-$d$ first-order coexistence, and exact 1D transfer-operator $L=1$ versus $L \ge 2$ excess ($2\kappa^N/N!$ for $\mathrm{SU}(N)$ and $2^{2n+1}\kappa^{2n+1}/(2n+1)!$ for $\mathrm{SO}(2n+1)$).
+4. **Non-Perturbative $\mathbb{Z}^d$ Lattice Deconfinement & 1D Transfer Operators (Theorems 4 & 5):** Self-contained positive-spectrum Hubbard–Stratonovich upper bound, FSS reflection-positivity infrared bound + convexity bridge establishing unconditional $3$D spontaneous $\mathbb{Z}_2$ center-symmetry breaking strictly below $\kappa_{\mathrm{sp}} = 1$ for $\mathrm{SO}(2n)$ at $n = 2, 3, 4$ (50-digit outward-rounded `mpmath.iv` bounds $\kappa_c^{\mathrm{SSB}} \le 0.978003, 0.989932, 0.994234$) and all sufficiently large $n$ (via a rigorous interval-certified Rayleigh-trace lower bound $2\mathcal{C}_{\mathrm{TW}} \ge 0.819571 > 0.720511 \ge \vartheta_3$), Biskup–Chayes high-$d$ first-order coexistence, and exact 1D transfer-operator $L=1$ parity/phase degeneracy versus strict $L \ge 2$ excess (equal at $L=2$ to $2\kappa^N/N!$ for $\mathrm{SU}(N)$ and $2^{2n+1}\kappa^{2n+1}/(2n+1)!$ for $\mathrm{SO}(2n+1)$).
 
 ## Four-Layer Verification
 
@@ -27,7 +27,10 @@ pytest -W error -v tests/test_polyakov_rigidity.py
 # Layer 3: Pure Init-only Lean 4.36.0 discrete algebraic skeleton (34/34 audited theorems, 0 sorry, 0 Classical.choice)
 cd lean && lake build PolyakovRigidity && lake env lean -DwarningAsError=true PolyakovRigidity.lean && lake env lean AuditAxioms.lean
 
-# Layer 4: Interval (mpmath.iv) and high-precision numerical verifier
+# Layer 4 (fast CI subset): 50-digit outward-rounded mpmath.iv interval certificates
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -c "import src.hp_certify as h; h.certify_iv_lower_bounds(); h.certify_iv_3d_ssb_and_painleve(); print('IV_CERTS_PASS')"
+
+# Layer 4 (full): interval + high-precision tables & Bornemann Nyström root-finding
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 src/hp_certify.py
 ```
 

@@ -15,11 +15,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pytest
-        run: pip install pytest
+        run: pip install pytest mpmath numpy scipy
       - name: Run zero-float AST=(0,0,0) algebraic certifier
         run: python3 src/verify_zero_float.py
       - name: Run pytest with warnings as errors
         run: pytest -W error -v tests/test_polyakov_rigidity.py
+      - name: Run 50-digit outward-rounded mpmath.iv interval certificates (Layer 4)
+        run: OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -c "import src.hp_certify as h; h.certify_iv_lower_bounds(); h.certify_iv_3d_ssb_and_painleve(); print('IV_CERTS_PASS')"
 
   lean4-verify:
     runs-on: ubuntu-latest

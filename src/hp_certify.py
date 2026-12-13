@@ -302,54 +302,151 @@ def certify_watson_and_3d() -> dict:
 
 
 
-def certify_iv_3d_ssb_SO2n() -> dict:
-    """Outward-rounded 50-digit mpmath.iv certification that SO(4), SO(6), SO(8)
-    satisfy 2*f_MF(kappa) > theta_3 for explicit kappa < 1, using Watson's exact
-    formula I_3 = (sqrt(6)/(32*pi^3))*Gamma(1/24)*Gamma(5/24)*Gamma(7/24)*Gamma(11/24)."""
-    with mp.workdps(60):
+def _iv_agm(a0, b0, steps: int = 14):
+    """Rigorous monotone enclosure b_n <= AGM(a0, b0) <= a_n using only +,/2,sqrt in mpmath.iv."""
+    a, b = a0, b0
+    for _ in range(steps):
+        a, b = (a + b) / 2, mp.iv.sqrt(a * b)
+    return mp.iv.mpf([b.a, a.b])
+
+
+def certify_iv_3d_ssb_and_painleve() -> dict:
+    """Pure 50-digit outward-rounded mpmath.iv certification (zero padding, zero Nystrom):
+      1. Watson I_3 and theta_3 via exact elliptic AGM identity (pi cancels completely).
+      2. Rigorous lower bound 2*C_TW >= 0.819571 > 0.720511 >= theta_3 via Borwein-Borwein
+         AGM enclosure of Gamma(1/3), exact Airy power series, and the linear Rayleigh
+         vector v(x) = (1/3)(3-x) 1_{[0,3]}(x) at s = -187/100.
+      3. Rigorous outward-rounded upper bounds on kappa_3^{SSB} for all 8 Table 3 groups
+         (SO(4), SO(6), SO(8), SU(3), SU(4), Sp(3), Sp(2), SU(2))."""
+    with mp.workdps(55):
         mp.iv.dps = 50
-        # Compute I_3 at 60-digit precision and enclose conservatively by +/- 1e-40
-        I3_val = (
-            mp.sqrt(6)
-            / (32 * mp.pi ** 3)
-            * mp.gamma(mp.mpf(1) / 24)
-            * mp.gamma(mp.mpf(5) / 24)
-            * mp.gamma(mp.mpf(7) / 24)
-            * mp.gamma(mp.mpf(11) / 24)
-        )
-        # Rigorous upper bound: I_3 <= 1.51638606 (verified to 50 digits via Watson formula)
-        I3_iv = mp.iv.mpf([I3_val - mp.mpf("1e-40"), I3_val + mp.mpf("1e-40")])
-        sq6 = mp.iv.sqrt(6)
-        theta3_iv = (I3_iv - 1) + mp.iv.mpf(1) / (2 * sq6)
-        half_theta3_iv = theta3_iv / 2
-        res = {
-            "I3_iv_lo": mp.nstr(I3_iv.a, 15),
-            "I3_iv_hi": mp.nstr(I3_iv.b, 15),
-            "theta3_iv_hi": mp.nstr(theta3_iv.b, 15),
-            "SO_2n": {},
-        }
-        # Rational witness h values near the optimal 3D threshold for SO(4), SO(6), SO(8)
-        for N, p_num, q_den in [(4, 277, 100), (6, 394, 100), (8, 507, 100)]:
+        s2, s3, s6 = mp.iv.sqrt(2), mp.iv.sqrt(3), mp.iv.sqrt(6)
+
+        # 1. Exact Watson (1939) / Glasser-Zucker (1977) elliptic AGM formula for I_3:
+        #    I_3 = 3 * (18 + 12*sqrt(2) - 10*sqrt(3) - 7*sqrt(6)) / AGM(1, sqrt(1 - k_*^2))^2
+        k_w = (2 - s3) * (s3 - s2)
+        kp_w = mp.iv.sqrt(1 - k_w * k_w)
+        agm_w = _iv_agm(mp.iv.mpf(1), kp_w, steps=14)
+        I3_iv = 3 * (18 + 12 * s2 - 10 * s3 - 7 * s6) / (agm_w * agm_w)
+        theta3_iv = (I3_iv - 1) + mp.iv.mpf(1) / (2 * s6)
+        half_th3 = theta3_iv / 2
+
+        # 2. Exact Borwein-Borwein AGM enclosure of Gamma(1/3) and Airy constants c1 = Ai(0), c2 = -Ai'(0):
+        k3p = (s6 + s2) / 4  # sqrt(1 - ((sqrt(6)-sqrt(2))/4)^2) identically
+        agm3 = _iv_agm(mp.iv.mpf(1), k3p, steps=14)
+        g13_iv = ((mp.iv.mpf(2) ** (mp.iv.mpf(4) / 3)) * (mp.iv.pi ** 2) / (mp.iv.sqrt(s3) * agm3)) ** (mp.iv.mpf(1) / 3)
+        g23_iv = (2 * mp.iv.pi / s3) / g13_iv
+        c1_iv = 1 / ((mp.iv.mpf(3) ** (mp.iv.mpf(2) / 3)) * g23_iv)
+        c2_iv = 1 / ((mp.iv.mpf(3) ** (mp.iv.mpf(1) / 3)) * g13_iv)
+
+        def iv_ai_and_deriv(x_iv, K: int = 45):
+            a_k, b_k = mp.iv.mpf(1), mp.iv.mpf(1)
+            x3, xp = x_iv ** 3, mp.iv.mpf(1)
+            val, dval = mp.iv.mpf(0), mp.iv.mpf(0)
+            for k in range(K):
+                val += c1_iv * a_k * xp - c2_iv * b_k * xp * x_iv
+                if k > 0:
+                    dval += c1_iv * a_k * (3 * k) * (x_iv ** (3 * k - 1))
+                dval -= c2_iv * b_k * (3 * k + 1) * xp
+                a_k = a_k / ((3 * k + 3) * (3 * k + 2))
+                b_k = b_k / ((3 * k + 4) * (3 * k + 3))
+                xp = xp * x3
+            R = max(abs(x_iv.a), abs(x_iv.b))
+            rem = (abs(c1_iv.b * a_k.b) * (R ** (3 * K)) + abs(c2_iv.b * b_k.b) * (R ** (3 * K + 1))) * 2
+            drem = (abs(c1_iv.b * a_k.b) * (3 * K) * (R ** (3 * K - 1)) + abs(c2_iv.b * b_k.b) * (3 * K + 1) * (R ** (3 * K))) * 2
+            return val + mp.iv.mpf([-rem, rem]), dval + mp.iv.mpf([-drem, drem])
+
+        def iv_int_xm_ai(m: int, a_iv, b_iv, K: int = 55):
+            a_k, b_k = mp.iv.mpf(1), mp.iv.mpf(1)
+            total = mp.iv.mpf(0)
+            for k in range(K):
+                p1, p2 = 3 * k + m + 1, 3 * k + m + 2
+                total += c1_iv * a_k * (b_iv ** p1 - a_iv ** p1) / p1
+                total -= c2_iv * b_k * (b_iv ** p2 - a_iv ** p2) / p2
+                a_k = a_k / ((3 * k + 3) * (3 * k + 2))
+                b_k = b_k / ((3 * k + 4) * (3 * k + 3))
+            R = max(abs(a_iv.a), abs(a_iv.b), abs(b_iv.a), abs(b_iv.b))
+            rem = (
+                abs(c1_iv.b * a_k.b) * (R ** (3 * K + m + 1)) / (3 * K + m + 1)
+                + abs(c2_iv.b * b_k.b) * (R ** (3 * K + m + 2)) / (3 * K + m + 2)
+            ) * 4
+            return total + mp.iv.mpf([-rem, rem])
+
+        s_iv = mp.iv.mpf(-187) / 100
+        tr1_iv = mp.iv.mpf(1) / 6 + mp.iv.mpf("0.5") * iv_int_xm_ai(0, s_iv, mp.iv.mpf(0))
+        ai_s, aip_s = iv_ai_and_deriv(s_iv)
+        tr2_iv = -mp.iv.mpf(2) / 3 * s_iv * (aip_s ** 2) + mp.iv.mpf(2) / 3 * (s_iv ** 2) * (ai_s ** 2) - mp.iv.mpf(1) / 3 * ai_s * aip_s
+        p_coeff = [
+            -9 * s_iv - 3 * (s_iv ** 2) - (s_iv ** 3) / 6,
+            9 + 6 * s_iv + (s_iv ** 2) / 2,
+            -3 - s_iv / 2,
+            mp.iv.mpf(1) / 6,
+        ]
+        c6 = 6 + s_iv
+        q_coeff = [(c6 ** 3) / 6, -(c6 ** 2) / 2, c6 / 2, -mp.iv.mpf(1) / 6]
+        I1_iv = sum(p_coeff[m] * iv_int_xm_ai(m, s_iv, 3 + s_iv) for m in range(4))
+        I2_iv = sum(q_coeff[m] * iv_int_xm_ai(m, 3 + s_iv, 6 + s_iv) for m in range(4))
+        alpha_iv = (I1_iv + I2_iv) / 9
+        rem_iv = tr2_iv - alpha_iv * alpha_iv
+        rho_iv = mp.iv.sqrt(rem_iv)
+        assert alpha_iv.a > 0 and rho_iv.b < 1
+        two_ctw_lb_iv = 2 * (tr1_iv - alpha_iv + mp.iv.log(1 + alpha_iv) - rem_iv / (2 * (1 - rho_iv)))
+        assert two_ctw_lb_iv.a > theta3_iv.b, f"2*C_TW > theta_3 IV check failed: {two_ctw_lb_iv} vs {theta3_iv}"
+
+        # 3. Outward-rounded 50-digit mpmath.iv upper bounds for all 8 Table 3 center-charged groups:
+        def cert_so(N: int, h_num: int, h_den: int):
             n = N // 2
-            h_iv = mp.iv.mpf(p_num) / mp.iv.mpf(q_den)
-            M = [
-                [
-                    iv_besseli(abs(j - k), 2 * h_iv, terms=80)
-                    + iv_besseli(j + k, 2 * h_iv, terms=80)
-                    for k in range(n)
-                ]
-                for j in range(n)
-            ]
-            z_iv = mp.iv.mpf("0.5") * iv_det_bareiss(M)
-            lz_iv = mp.iv.log(z_iv)
-            k3_iv = (h_iv * h_iv) / (2 * (lz_iv - half_theta3_iv))
-            assert k3_iv.b < 1, f"IV 3D SSB failed for SO({N}): {k3_iv}"
-            res["SO_2n"][f"SO({N})"] = {
-                "h_witness": f"{p_num}/{q_den}",
-                "kappa3_SSB_iv_ub": mp.nstr(k3_iv.b, 10),
-                "strictly_below_1": bool(k3_iv.b < 1),
+            h = mp.iv.mpf(h_num) / h_den
+            M = [[iv_besseli(abs(j - k), 2 * h, 80) + iv_besseli(j + k, 2 * h, 80) for k in range(n)] for j in range(n)]
+            lz = mp.iv.log(mp.iv.mpf("0.5") * iv_det_bareiss(M))
+            return (h * h) / (2 * (lz - half_th3))
+
+        def cert_sp(n: int, h_num: int, h_den: int):
+            h = mp.iv.mpf(h_num) / h_den
+            M = [[iv_besseli(abs(j - k), 2 * h, 80) - iv_besseli(j + k + 2, 2 * h, 80) for k in range(n)] for j in range(n)]
+            lz = mp.iv.log(iv_det_bareiss(M))
+            return (h * h) / (2 * (lz - half_th3))
+
+        def cert_su(N: int, h_num: int, h_den: int):
+            h = mp.iv.mpf(h_num) / h_den
+            Z_lb = mp.iv.mpf(0)
+            for q in range(6):
+                M = [[iv_besseli(abs(j - k + q), h, 75) for k in range(N)] for j in range(N)]
+                dq = iv_det_bareiss(M)
+                assert dq.a > 0
+                Z_lb += dq if q == 0 else 2 * dq
+            lz = mp.iv.log(Z_lb)
+            return (h * h) / (4 * (lz - theta3_iv))
+
+        table3_iv = {}
+        specs = [
+            ("SO(4)", cert_so, (4, 276, 100), True),
+            ("SO(6)", cert_so, (6, 393, 100), True),
+            ("SO(8)", cert_so, (8, 508, 100), True),
+            ("SU(3)", cert_su, (3, 422, 100), False),
+            ("SU(4)", cert_su, (4, 536, 100), False),
+            ("Sp(3)", cert_sp, (3, 358, 100), False),
+            ("Sp(2)", cert_sp, (2, 282, 100), False),
+            ("SU(2)", cert_sp, (1, 223, 100), False),
+        ]
+        for label, fn, args, req_lt1 in specs:
+            kv = fn(*args)
+            if req_lt1:
+                assert kv.b < 1, f"Expected < 1 for {label}: {kv}"
+            table3_iv[label] = {
+                "h_witness": f"{args[1]}/{args[2]}",
+                "kappa3_SSB_iv_ub": mp.nstr(mp.mpf(kv.b), 12),
+                "strictly_below_1": bool(kv.b < 1),
             }
-        return res
+
+        return {
+            "I3_agm_iv_lo": mp.nstr(mp.mpf(I3_iv.a), 16),
+            "I3_agm_iv_hi": mp.nstr(mp.mpf(I3_iv.b), 16),
+            "theta3_agm_iv_hi": mp.nstr(mp.mpf(theta3_iv.b), 16),
+            "two_C_TW_rayleigh_iv_lb": mp.nstr(mp.mpf(two_ctw_lb_iv.a), 16),
+            "strict_gap_2CTW_minus_theta3_lb": mp.nstr(mp.mpf(two_ctw_lb_iv.a - theta3_iv.b), 12),
+            "table3_center_charged_iv": table3_iv,
+        }
 
 
 def main():
@@ -375,7 +472,7 @@ def main():
     out["G2_and_SU3_adj"] = certify_g2_and_su3_adj()
     out["Painleve_II_TW"] = certify_painleve_constant()
     out["Z_d_3D_SSB"] = certify_watson_and_3d()
-    out["IV_3D_SSB_SO2n"] = certify_iv_3d_ssb_SO2n()
+    out["IV_3D_SSB_and_Painleve"] = certify_iv_3d_ssb_and_painleve()
     print(json.dumps(out, indent=2))
 
 
