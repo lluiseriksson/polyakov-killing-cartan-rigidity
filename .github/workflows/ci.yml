@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pytest
-        run: pip install pytest mpmath numpy scipy
+        run: pip install pytest==8.3.4 mpmath==1.3.0 numpy==2.2.3 scipy==1.15.2
       - name: Run zero-float AST=(0,0,0) algebraic certifier
         run: python3 src/verify_zero_float.py
       - name: Run pytest with warnings as errors
@@ -36,7 +36,7 @@ jobs:
         run: |
           lake build PolyakovRigidity
           lake env lean -DwarningAsError=true PolyakovRigidity.lean
-          lake env lean AuditAxioms.lean > axioms.txt
+          lake env lean -DwarningAsError=true AuditAxioms.lean > axioms.txt
           cat axioms.txt
           ! grep -q "Classical.choice" axioms.txt
           ! grep -q "sorryAx" axioms.txt

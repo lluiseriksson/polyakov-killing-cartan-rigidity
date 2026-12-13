@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 High-precision numerical and outward-rounded interval certifier (mpmath + mpmath.iv + Bornemann Airy)
-for Cycle #48 (v2).
+for Cycle #48 (v3).
 """
 
 import json
@@ -127,7 +127,7 @@ def certify_iv_lower_bounds() -> dict:
     and R(SO(N)) > 2 log(5/3) for 3<=N<=10, evaluated at rational points h_eval."""
     mp.iv.dps = 50
     thresh = 2 * mp.iv.log(mp.iv.mpf(5) / mp.iv.mpf(3))
-    out = {"threshold_2log5_3": f"[{mp.nstr(thresh.a, 14)}, {mp.nstr(thresh.b, 14)}]"}
+    out = {"threshold_2log5_3": f"[{mp.nstr(mp.mpf(thresh.a), 14)}, {mp.nstr(mp.mpf(thresh.b), 14)}]"}
     # SU(N): lower bound Z_SU(N)(h) >= Z_0 + 2*Z_1 + 2*Z_2 (all Z_q > 0!)
     # Wait: check positivity of Z_q(h) = int_{U(N)} (det U)^q e^{h Re tr U} dU:
     # Expanding e^{(h/2)(tr U + conj tr U)} gives sum (h/2)^{a+b}/(a!b!) dim(det^q x V^a x V*^b)^{U(N)} >= 0 ALWAYS!
@@ -142,7 +142,7 @@ def certify_iv_lower_bounds() -> dict:
             Z_lb += dq if q == 0 else 2 * dq
         R_iv = mp.iv.log(Z_lb) / (h * h / 4)
         assert R_iv.a > thresh.b, f"SU({N}) iv bound failed: {R_iv.a} <= {thresh.b}"
-        out[f"SU({N})_at_{p}/{qden}"] = f"R >= {mp.nstr(R_iv.a, 12)} > 2log(5/3)"
+        out[f"SU({N})_at_{p}/{qden}"] = f"R >= {mp.nstr(mp.mpf(R_iv.a), 12)} > 2log(5/3)"
 
     so_pts = [(3, 13, 10), (4, 21, 10), (5, 28, 10), (6, 34, 10), (7, 40, 10), (8, 46, 10), (9, 52, 10), (10, 58, 10)]
     for N, p, qden in so_pts:
@@ -157,7 +157,7 @@ def certify_iv_lower_bounds() -> dict:
             Z_iv = mp.iv.mpf("0.5") * iv_det_bareiss(M)
         R_iv = mp.iv.log(Z_iv) / (h * h / 2)
         assert R_iv.a > thresh.b, f"SO({N}) iv bound failed: {R_iv.a} <= {thresh.b}"
-        out[f"SO({N})_at_{p}/{qden}"] = f"R >= {mp.nstr(R_iv.a, 12)} > 2log(5/3)"
+        out[f"SO({N})_at_{p}/{qden}"] = f"R >= {mp.nstr(mp.mpf(R_iv.a), 12)} > 2log(5/3)"
     return out
 
 
@@ -351,10 +351,12 @@ def certify_iv_3d_ssb_and_painleve() -> dict:
                 a_k = a_k / ((3 * k + 3) * (3 * k + 2))
                 b_k = b_k / ((3 * k + 4) * (3 * k + 3))
                 xp = xp * x3
-            R = max(abs(x_iv.a), abs(x_iv.b))
-            rem = (abs(c1_iv.b * a_k.b) * (R ** (3 * K)) + abs(c2_iv.b * b_k.b) * (R ** (3 * K + 1))) * 2
-            drem = (abs(c1_iv.b * a_k.b) * (3 * K) * (R ** (3 * K - 1)) + abs(c2_iv.b * b_k.b) * (3 * K + 1) * (R ** (3 * K))) * 2
-            return val + mp.iv.mpf([-rem, rem]), dval + mp.iv.mpf([-drem, drem])
+            R = mp.iv.mpf(max(abs(mp.mpf(x_iv.a)), abs(mp.mpf(x_iv.b))))
+            assert ((R ** 3) / ((3 * K + 2) * (3 * K + 3))).b < mp.mpf("0.5")
+            rem_iv_u = (abs(c1_iv * a_k) * (R ** (3 * K)) + abs(c2_iv * b_k) * (R ** (3 * K + 1))) * 2
+            drem_iv_u = (abs(c1_iv * a_k) * (3 * K) * (R ** (3 * K - 1)) + abs(c2_iv * b_k) * (3 * K + 1) * (R ** (3 * K))) * 2
+            rem_b, drem_b = mp.mpf(rem_iv_u.b), mp.mpf(drem_iv_u.b)
+            return val + mp.iv.mpf([-rem_b, rem_b]), dval + mp.iv.mpf([-drem_b, drem_b])
 
         def iv_int_xm_ai(m: int, a_iv, b_iv, K: int = 55):
             a_k, b_k = mp.iv.mpf(1), mp.iv.mpf(1)
@@ -365,12 +367,14 @@ def certify_iv_3d_ssb_and_painleve() -> dict:
                 total -= c2_iv * b_k * (b_iv ** p2 - a_iv ** p2) / p2
                 a_k = a_k / ((3 * k + 3) * (3 * k + 2))
                 b_k = b_k / ((3 * k + 4) * (3 * k + 3))
-            R = max(abs(a_iv.a), abs(a_iv.b), abs(b_iv.a), abs(b_iv.b))
-            rem = (
-                abs(c1_iv.b * a_k.b) * (R ** (3 * K + m + 1)) / (3 * K + m + 1)
-                + abs(c2_iv.b * b_k.b) * (R ** (3 * K + m + 2)) / (3 * K + m + 2)
+            R = mp.iv.mpf(max(abs(mp.mpf(a_iv.a)), abs(mp.mpf(a_iv.b)), abs(mp.mpf(b_iv.a)), abs(mp.mpf(b_iv.b))))
+            assert ((R ** 3) / ((3 * K + 2) * (3 * K + 3))).b < mp.mpf("0.5")
+            rem_iv_u = (
+                abs(c1_iv * a_k) * (R ** (3 * K + m + 1)) / (3 * K + m + 1)
+                + abs(c2_iv * b_k) * (R ** (3 * K + m + 2)) / (3 * K + m + 2)
             ) * 4
-            return total + mp.iv.mpf([-rem, rem])
+            rem_b = mp.mpf(rem_iv_u.b)
+            return total + mp.iv.mpf([-rem_b, rem_b])
 
         s_iv = mp.iv.mpf(-187) / 100
         tr1_iv = mp.iv.mpf(1) / 6 + mp.iv.mpf("0.5") * iv_int_xm_ai(0, s_iv, mp.iv.mpf(0))
@@ -399,12 +403,14 @@ def certify_iv_3d_ssb_and_painleve() -> dict:
             h = mp.iv.mpf(h_num) / h_den
             M = [[iv_besseli(abs(j - k), 2 * h, 80) + iv_besseli(j + k, 2 * h, 80) for k in range(n)] for j in range(n)]
             lz = mp.iv.log(mp.iv.mpf("0.5") * iv_det_bareiss(M))
+            assert lz.a > half_th3.b
             return (h * h) / (2 * (lz - half_th3))
 
         def cert_sp(n: int, h_num: int, h_den: int):
             h = mp.iv.mpf(h_num) / h_den
             M = [[iv_besseli(abs(j - k), 2 * h, 80) - iv_besseli(j + k + 2, 2 * h, 80) for k in range(n)] for j in range(n)]
             lz = mp.iv.log(iv_det_bareiss(M))
+            assert lz.a > half_th3.b
             return (h * h) / (2 * (lz - half_th3))
 
         def cert_su(N: int, h_num: int, h_den: int):
@@ -416,6 +422,7 @@ def certify_iv_3d_ssb_and_painleve() -> dict:
                 assert dq.a > 0
                 Z_lb += dq if q == 0 else 2 * dq
             lz = mp.iv.log(Z_lb)
+            assert lz.a > theta3_iv.b
             return (h * h) / (4 * (lz - theta3_iv))
 
         table3_iv = {}
@@ -443,6 +450,9 @@ def certify_iv_3d_ssb_and_painleve() -> dict:
             "I3_agm_iv_lo": mp.nstr(mp.mpf(I3_iv.a), 16),
             "I3_agm_iv_hi": mp.nstr(mp.mpf(I3_iv.b), 16),
             "theta3_agm_iv_hi": mp.nstr(mp.mpf(theta3_iv.b), 16),
+            "alpha_iv_lo": mp.nstr(mp.mpf(alpha_iv.a), 16),
+            "alpha_iv_hi": mp.nstr(mp.mpf(alpha_iv.b), 16),
+            "rho_iv_hi": mp.nstr(mp.mpf(rho_iv.b), 16),
             "two_C_TW_rayleigh_iv_lb": mp.nstr(mp.mpf(two_ctw_lb_iv.a), 16),
             "strict_gap_2CTW_minus_theta3_lb": mp.nstr(mp.mpf(two_ctw_lb_iv.a - theta3_iv.b), 12),
             "table3_center_charged_iv": table3_iv,
