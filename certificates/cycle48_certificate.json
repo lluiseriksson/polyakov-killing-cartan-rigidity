@@ -1,0 +1,450 @@
+{
+  "all_pass": true,
+  "ast_audit": [
+    0,
+    0,
+    0
+  ],
+  "certificates": {
+    "C01_Sp_cumulants": {
+      "data": {
+        "Sp(1)": {
+          "kappa_2": "1",
+          "kappa_4": "-1",
+          "kappa_6": "5"
+        },
+        "Sp(2)": {
+          "kappa_2": "1",
+          "kappa_6": "-1",
+          "kappa_8": "7"
+        },
+        "Sp(3)": {
+          "kappa_10": "9",
+          "kappa_2": "1",
+          "kappa_8": "-1"
+        },
+        "Sp(4)": {
+          "kappa_10": "-1",
+          "kappa_12": "11",
+          "kappa_2": "1"
+        }
+      },
+      "status": "PASS"
+    },
+    "C02_U_cumulants": {
+      "data": {
+        "U(1)": {
+          "kappa_2": "1/2",
+          "kappa_4": "-3/8"
+        },
+        "U(2)": {
+          "kappa_2": "1/2",
+          "kappa_6": "-5/16"
+        },
+        "U(3)": {
+          "kappa_2": "1/2",
+          "kappa_8": "-35/128"
+        },
+        "U(4)": {
+          "kappa_10": "-63/256",
+          "kappa_2": "1/2"
+        }
+      },
+      "status": "PASS"
+    },
+    "C03_O_Catalan_cumulants": {
+      "data": {
+        "O(1)": {
+          "kappa_2": "1",
+          "kappa_4": "-2"
+        },
+        "O(2)": {
+          "kappa_2": "1",
+          "kappa_6": "-5"
+        },
+        "O(3)": {
+          "kappa_2": "1",
+          "kappa_8": "-14"
+        },
+        "O(4)": {
+          "kappa_10": "-42",
+          "kappa_2": "1"
+        },
+        "O(5)": {
+          "kappa_12": "-132",
+          "kappa_2": "1"
+        }
+      },
+      "status": "PASS"
+    },
+    "C04_SO_SU_det_anomaly_cumulants": {
+      "data": {
+        "SO(3)": {
+          "kappa_N": "1",
+          "kappa_N_plus_2": "-4"
+        },
+        "SO(4)": {
+          "kappa_N": "1",
+          "kappa_N_plus_2": "-5"
+        },
+        "SO(5)": {
+          "kappa_N": "1",
+          "kappa_N_plus_2": "-6"
+        },
+        "SO(6)": {
+          "kappa_N": "1",
+          "kappa_N_plus_2": "-7"
+        },
+        "SU(3)": {
+          "kappa_N": "1/4",
+          "kappa_N_plus_2": "-5/16"
+        },
+        "SU(4)": {
+          "kappa_N": "1/8",
+          "kappa_N_plus_2": "-3/16"
+        },
+        "SU(5)": {
+          "kappa_N": "1/16",
+          "kappa_N_plus_2": "-7/64"
+        }
+      },
+      "status": "PASS"
+    },
+    "C05_RSK_partition_positivity": {
+      "data": {
+        "O(1)_RSK_deg10": "EXACT_MATCH",
+        "O(2)_RSK_deg10": "EXACT_MATCH",
+        "O(3)_RSK_deg10": "EXACT_MATCH",
+        "O(4)_RSK_deg10": "EXACT_MATCH",
+        "Sp(1)_RSK_deg10": "EXACT_MATCH",
+        "Sp(2)_RSK_deg10": "EXACT_MATCH",
+        "Sp(3)_RSK_deg10": "EXACT_MATCH",
+        "U(1)_RSK_deg10": "EXACT_MATCH",
+        "U(2)_RSK_deg10": "EXACT_MATCH",
+        "U(3)_RSK_deg10": "EXACT_MATCH"
+      },
+      "status": "PASS"
+    },
+    "C06_G2": {
+      "dim": 7,
+      "group": "G2",
+      "kappa_3": "1",
+      "kappa_4": "1",
+      "self_dual": true,
+      "status": "PASS",
+      "tensor_decomp_dims": [
+        1,
+        7,
+        14,
+        27
+      ]
+    },
+    "C06b_G2_adj": {
+      "dim": 14,
+      "group": "G2",
+      "kappa_3": "1",
+      "kappa_4": "2",
+      "self_dual": true,
+      "status": "PASS",
+      "tensor_decomp_dims": [
+        1,
+        14,
+        27,
+        77,
+        77
+      ]
+    },
+    "C07_F4": {
+      "dim": 26,
+      "group": "F4",
+      "kappa_3": "1",
+      "kappa_4": "2",
+      "self_dual": true,
+      "status": "PASS",
+      "tensor_decomp_dims": [
+        1,
+        26,
+        52,
+        273,
+        324
+      ]
+    },
+    "C08_E6": {
+      "dim": 27,
+      "group": "E6",
+      "kappa_3": "1/4",
+      "kappa_4": "3/8",
+      "self_dual": false,
+      "status": "PASS",
+      "tensor_decomp_dims": [
+        1,
+        78,
+        650
+      ]
+    },
+    "C09_E7": {
+      "dim": 56,
+      "group": "E7",
+      "kappa_3": "0",
+      "kappa_4": "1",
+      "self_dual": true,
+      "status": "PASS",
+      "tensor_decomp_dims": [
+        1,
+        133,
+        1463,
+        1539
+      ]
+    },
+    "C10_E8": {
+      "dim": 248,
+      "group": "E8",
+      "kappa_3": "1",
+      "kappa_4": "2",
+      "self_dual": true,
+      "status": "PASS",
+      "tensor_decomp_dims": [
+        1,
+        248,
+        3875,
+        27000,
+        30380
+      ]
+    },
+    "C10b_Spin7_8": {
+      "dim": 8,
+      "group": "B3",
+      "kappa_3": "0",
+      "kappa_4": "1",
+      "self_dual": true,
+      "status": "PASS",
+      "tensor_decomp_dims": [
+        1,
+        7,
+        21,
+        35
+      ]
+    },
+    "C10c_Spin9_16": {
+      "dim": 16,
+      "group": "B4",
+      "kappa_3": "0",
+      "kappa_4": "2",
+      "self_dual": true,
+      "status": "PASS",
+      "tensor_decomp_dims": [
+        1,
+        9,
+        36,
+        84,
+        126
+      ]
+    },
+    "C10d_Spin10_16": {
+      "dim": 16,
+      "group": "D5",
+      "kappa_3": "0",
+      "kappa_4": "5/8",
+      "self_dual": false,
+      "status": "PASS",
+      "tensor_decomp_dims": [
+        1,
+        45,
+        210
+      ]
+    },
+    "C11_uniform_rational_gaps": {
+      "G2_7_exact_M5_M6": [
+        10,
+        35
+      ],
+      "G2_7_z1_lb": "1415/720 > exp(1351/2000) => R >= 1351/1000",
+      "status": "PASS",
+      "tier1_real_lb": "43/24 > exp(1166/2000) => R >= 1166/1000",
+      "tier2_complex_lb": "83/64 > exp(1039/4000) => R >= 1039/1000",
+      "tier2_real_lb": "5/3 > exp(1021/2000) => R >= 1021/1000"
+    },
+    "C12_Lie_dimension_exhaustion": {
+      "data": [
+        {
+          "ambient_dim": 21,
+          "codim": 7,
+          "dim_g": 14,
+          "pair": "G2(7)"
+        },
+        {
+          "ambient_dim": 325,
+          "codim": 273,
+          "dim_g": 52,
+          "pair": "F4(26)"
+        },
+        {
+          "ambient_dim": 728,
+          "codim": 650,
+          "dim_g": 78,
+          "pair": "E6(27)"
+        },
+        {
+          "ambient_dim": 1596,
+          "codim": 1463,
+          "dim_g": 133,
+          "pair": "E7(56)"
+        },
+        {
+          "ambient_dim": 30628,
+          "codim": 30380,
+          "dim_g": 248,
+          "pair": "E8(248)"
+        },
+        {
+          "ambient_dim": 28,
+          "codim": 7,
+          "dim_g": 21,
+          "pair": "Spin(7)(8)"
+        },
+        {
+          "ambient_dim": 120,
+          "codim": 84,
+          "dim_g": 36,
+          "pair": "Spin(9)(16)"
+        },
+        {
+          "ambient_dim": 255,
+          "codim": 210,
+          "dim_g": 45,
+          "pair": "Spin(10)(16)"
+        },
+        {
+          "ambient_dim": 10,
+          "codim": 7,
+          "dim_g": 3,
+          "pair": "SU(2)(j=3/2)"
+        },
+        {
+          "ambient_dim": 10,
+          "codim": 7,
+          "dim_g": 3,
+          "pair": "SU(2)(j=2)"
+        },
+        {
+          "ambient_dim": 35,
+          "codim": 27,
+          "dim_g": 8,
+          "pair": "SU(3)(6)"
+        },
+        {
+          "ambient_dim": 28,
+          "codim": 20,
+          "dim_g": 8,
+          "pair": "SU(3)(8)"
+        },
+        {
+          "ambient_dim": 45,
+          "codim": 35,
+          "dim_g": 10,
+          "pair": "Sp(2)(10)"
+        },
+        {
+          "ambient_dim": 91,
+          "codim": 70,
+          "dim_g": 21,
+          "pair": "Sp(3)(14)"
+        },
+        {
+          "ambient_dim": 210,
+          "codim": 189,
+          "dim_g": 21,
+          "pair": "Sp(3)(21)"
+        }
+      ],
+      "status": "PASS"
+    },
+    "C13_SO_O_Sp_parity_identity": {
+      "data": {
+        "SO(4)_vs_O(4)_Sp(1)": "EXACT_PARITY_IDENTITY_VERIFIED",
+        "SO(6)_vs_O(6)_Sp(2)": "EXACT_PARITY_IDENTITY_VERIFIED",
+        "SO(8)_vs_O(8)_Sp(3)": "EXACT_PARITY_IDENTITY_VERIFIED"
+      },
+      "status": "PASS"
+    },
+    "C14_1D_transfer_trace_and_baryon_split": {
+      "data": {
+        "SU(3)_vs_U(3)": {
+          "L1_trace_m4_coeff": "23/24",
+          "L2_baryon_excess_k3": "1/3"
+        },
+        "SU(4)_vs_U(4)": {
+          "L1_trace_m5_coeff": "119/120",
+          "L2_baryon_excess_k4": "1/12"
+        },
+        "SU(5)_vs_U(5)": {
+          "L1_trace_m6_coeff": "719/720",
+          "L2_baryon_excess_k5": "1/60"
+        }
+      },
+      "status": "PASS"
+    },
+    "C15_multicritical_exponent_tower": {
+      "data": {
+        "r=1": {
+          "alpha_plus": "0",
+          "beta": "1/2",
+          "delta": "3",
+          "dyn_slowing_exp": "1/2",
+          "gamma": "1"
+        },
+        "r=2": {
+          "alpha_plus": "1/2",
+          "beta": "1/4",
+          "delta": "5",
+          "dyn_slowing_exp": "2/3",
+          "gamma": "1"
+        },
+        "r=3": {
+          "alpha_plus": "2/3",
+          "beta": "1/6",
+          "delta": "7",
+          "dyn_slowing_exp": "3/4",
+          "gamma": "1"
+        },
+        "r=4": {
+          "alpha_plus": "3/4",
+          "beta": "1/8",
+          "delta": "9",
+          "dyn_slowing_exp": "4/5",
+          "gamma": "1"
+        },
+        "r=5": {
+          "alpha_plus": "4/5",
+          "beta": "1/10",
+          "delta": "11",
+          "dyn_slowing_exp": "5/6",
+          "gamma": "1"
+        },
+        "r=6": {
+          "alpha_plus": "5/6",
+          "beta": "1/12",
+          "delta": "13",
+          "dyn_slowing_exp": "6/7",
+          "gamma": "1"
+        },
+        "r=7": {
+          "alpha_plus": "6/7",
+          "beta": "1/14",
+          "delta": "15",
+          "dyn_slowing_exp": "7/8",
+          "gamma": "1"
+        },
+        "r=8": {
+          "alpha_plus": "7/8",
+          "beta": "1/16",
+          "delta": "17",
+          "dyn_slowing_exp": "8/9",
+          "gamma": "1"
+        }
+      },
+      "status": "PASS"
+    }
+  },
+  "total_certificates": 19
+}

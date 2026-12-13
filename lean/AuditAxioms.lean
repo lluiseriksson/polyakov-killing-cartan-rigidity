@@ -1,0 +1,33 @@
+import PolyakovRigidity
+
+#print axioms PolyakovRigidity.complex_tensor_square_floor
+#print axioms PolyakovRigidity.complex_kappa4_positive
+#print axioms PolyakovRigidity.self_dual_tensor_square_floor_distinct
+#print axioms PolyakovRigidity.self_dual_tensor_square_floor_coinciding
+#print axioms PolyakovRigidity.sumSq_ge_sum
+#print axioms PolyakovRigidity.self_dual_kappa4_positive
+#print axioms PolyakovRigidity.real_sym2_traceless_pos
+#print axioms PolyakovRigidity.pseudoreal_alt2_traceless_pos
+#print axioms PolyakovRigidity.adjoint_alt2_strict_complement
+#print axioms PolyakovRigidity.codim_G2_7
+#print axioms PolyakovRigidity.codim_F4_26
+#print axioms PolyakovRigidity.codim_E6_27
+#print axioms PolyakovRigidity.codim_E7_56
+#print axioms PolyakovRigidity.codim_E8_248
+#print axioms PolyakovRigidity.codim_Spin7_8
+#print axioms PolyakovRigidity.codim_Spin9_16
+#print axioms PolyakovRigidity.codim_Spin10_16
+#print axioms PolyakovRigidity.codim_SU2_spin3half
+#print axioms PolyakovRigidity.codim_Sp3_14
+#print axioms PolyakovRigidity.tier2_real_uniform_gap_cert
+#print axioms PolyakovRigidity.tier2_complex_uniform_gap_cert
+#print axioms PolyakovRigidity.tier1_real_uniform_gap_cert
+#print axioms PolyakovRigidity.g2_seven_rational_gap_cert
+#print axioms PolyakovRigidity.so_det_anomaly_next_cumulant
+#print axioms PolyakovRigidity.su_det_anomaly_next_cumulant
+#print axioms PolyakovRigidity.wsum_le_of_split
+#print axioms PolyakovRigidity.rsk_strict_deficit
+#print axioms PolyakovRigidity.rushbrooke_multicritical_all_r
+#print axioms PolyakovRigidity.widom_multicritical_all_r
+#print axioms PolyakovRigidity.zd_convexity_infrared_bridge
+#print axioms PolyakovRigidity.variational_strict_first_order

@@ -1,0 +1,40 @@
+name: CI Verification (Zero-Float + Pytest + Lean 4.36.0)
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  python-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: pip install pytest
+      - name: Run zero-float AST=(0,0,0) algebraic certifier
+        run: python3 src/verify_zero_float.py
+      - name: Run pytest with warnings as errors
+        run: pytest -W error -v tests/test_polyakov_rigidity.py
+
+  lean4-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build Pure-Init Lean 4.36.0 module and audit axioms
+        working-directory: lean
+        run: |
+          lake build PolyakovRigidity
+          lake env lean -DwarningAsError=true PolyakovRigidity.lean
+          lake env lean AuditAxioms.lean > axioms.txt
+          cat axioms.txt
+          ! grep -q "Classical.choice" axioms.txt
+          ! grep -q "sorryAx" axioms.txt

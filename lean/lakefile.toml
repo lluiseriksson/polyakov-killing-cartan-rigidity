@@ -1,0 +1,9 @@
+name = "polyakov_rigidity"
+version = "0.1.0"
+defaultTargets = ["PolyakovRigidity", "AuditAxioms"]
+
+[[lean_lib]]
+name = "PolyakovRigidity"
+
+[[lean_lib]]
+name = "AuditAxioms"
