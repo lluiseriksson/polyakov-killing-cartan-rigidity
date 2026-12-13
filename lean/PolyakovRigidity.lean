@@ -171,9 +171,19 @@ theorem tier1_real_uniform_gap_cert :
     43 * (2000 ^ 10 * fact 10) > 24 * expUpperNum 1166 2000 10 := by
   decide
 
+/-- Tier I complex uniform gap: 127/96 > exp(1119/4000), proving R(G,V) > 1.119. -/
+theorem tier1_complex_uniform_gap_cert :
+    127 * (4000 ^ 10 * fact 10) > 96 * expUpperNum 1119 4000 10 := by
+  decide
+
 /-- Exceptional G2(7) 6-moment rational lower bound: 1415/720 > exp(1351/2000), proving R(G2,7) > 1.351. -/
 theorem g2_seven_rational_gap_cert :
     1415 * (2000 ^ 10 * fact 10) > 720 * expUpperNum 1351 2000 10 := by
+  decide
+
+/-- Exact L=2 odd orthogonal transfer-trace leading excess: 2^3 / 3! = 4/3 and 2^5 / 5! = 4/15. -/
+theorem so_odd_L2_excess_cert :
+    2 ^ 3 * 3 = 4 * fact 3 /\ 2 ^ 5 * 15 = 4 * fact 5 := by
   decide
 
 -- ============================================================================

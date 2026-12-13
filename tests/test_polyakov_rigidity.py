@@ -16,11 +16,19 @@ def test_zero_float_ast_audit():
     assert ast_counts == (0, 0, 0)
 
 
-def test_all_15_exact_certificates_pass():
+def test_all_20_exact_certificates_pass():
     certs = vzf.run_all_certificates()
-    assert len(certs) >= 15
+    assert len(certs) == 20
     for name, payload in certs.items():
         assert payload["status"] == "PASS", f"Certificate {name} failed"
+
+
+def test_tier1_complex_and_odd_so_L2_excess():
+    assert Fraction(127, 96) > vzf.exp_rational_upper(Fraction(1119, 4000), terms=18)
+    certs = vzf.run_all_certificates()
+    assert certs["C14_1D_transfer_trace_and_baryon_split"]["data"]["SO(3)_vs_O(3)"]["L2_det_excess_k3"] == "4/3"
+    assert certs["C14_1D_transfer_trace_and_baryon_split"]["data"]["SO(5)_vs_O(5)"]["L2_det_excess_k5"] == "4/15"
+    assert certs["C16_odd_SO_general_involution"]["status"] == "PASS"
 
 
 def test_sp_n_cumulants_exact():

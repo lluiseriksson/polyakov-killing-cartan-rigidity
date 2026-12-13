@@ -1,5 +1,6 @@
 import PolyakovRigidity
 
+#print axioms PolyakovRigidity.sumSq_append
 #print axioms PolyakovRigidity.complex_tensor_square_floor
 #print axioms PolyakovRigidity.complex_kappa4_positive
 #print axioms PolyakovRigidity.self_dual_tensor_square_floor_distinct
@@ -22,7 +23,9 @@ import PolyakovRigidity
 #print axioms PolyakovRigidity.tier2_real_uniform_gap_cert
 #print axioms PolyakovRigidity.tier2_complex_uniform_gap_cert
 #print axioms PolyakovRigidity.tier1_real_uniform_gap_cert
+#print axioms PolyakovRigidity.tier1_complex_uniform_gap_cert
 #print axioms PolyakovRigidity.g2_seven_rational_gap_cert
+#print axioms PolyakovRigidity.so_odd_L2_excess_cert
 #print axioms PolyakovRigidity.so_det_anomaly_next_cumulant
 #print axioms PolyakovRigidity.su_det_anomaly_next_cumulant
 #print axioms PolyakovRigidity.wsum_le_of_split

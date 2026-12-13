@@ -617,6 +617,9 @@ def run_all_certificates() -> dict:
     assert Fraction(83, 64) > exp_rational_upper(Fraction(1039, 4000), terms=18)
     assert Fraction(43, 24) > e_half_up
     assert Fraction(43, 24) > exp_rational_upper(Fraction(1166, 2000), terms=18)
+    # Tier I complex (m2=1/2, m3>=1/4, m4>=3/4): Z(1) >= 1 + 1/4 + 1/24 + 3/(4*24) = 127/96 > exp(1119/4000)
+    assert Fraction(127, 96) > Fraction(83, 64)
+    assert Fraction(127, 96) > exp_rational_upper(Fraction(1119, 4000), terms=18)
     A_g2, d_g2 = CARTAN_DATA["G2"]
     W_g2 = freudenthal_weights(A_g2, d_g2, (1, 0))
     dec2 = brauer_klimyk(A_g2, W_g2, (1, 0))
@@ -636,6 +639,7 @@ def run_all_certificates() -> dict:
         "tier2_real_lb": "5/3 > exp(1021/2000) => R >= 1021/1000",
         "tier2_complex_lb": "83/64 > exp(1039/4000) => R >= 1039/1000",
         "tier1_real_lb": "43/24 > exp(1166/2000) => R >= 1166/1000",
+        "tier1_complex_lb": "127/96 > exp(1119/4000) => R >= 1119/1000",
         "G2_7_exact_M5_M6": [m5_g2, m6_g2],
         "G2_7_z1_lb": "1415/720 > exp(1351/2000) => R >= 1351/1000",
     }
@@ -670,7 +674,8 @@ def run_all_certificates() -> dict:
         c12.append({"pair": label, "dim_g": dg, "ambient_dim": ambient, "codim": ambient - dg})
     certs["C12_Lie_dimension_exhaustion"] = {"status": "PASS", "data": c12}
 
-    # C13: Exact SO(2n) parity identity Z_SO(2n) = 2 Z_O(2n) - Z_Sp(n-1)
+    # C13: Non-circular SO(2n) parity identity Z_SO(2n) = 2 Z_O(2n) - Z_Sp(n-1)
+    # Compare Bessel-determinant Z_SO and Z_Sp against INDEPENDENT RSK even-row Hook-Length Z_O!
     c13 = {}
     for n in [2, 3, 4]:
         d_ord = 2 * n + 2
@@ -680,24 +685,77 @@ def run_all_certificates() -> dict:
         Mm = [[poly_add(bessel_series(abs(j - k), 2, d_ord), bessel_series(j + k + 2, 2, d_ord), Fraction(-1))
                for k in range(n - 1)] for j in range(n - 1)]
         Zsp = poly_det(Mm, d_ord)
-        Zo = [(a + b) * Fraction(1, 2) for a, b in zip(Zso, Zsp)]
-        assert all(2 * o - s == so for o, s, so in zip(Zo, Zsp, Zso))
+        # Independent RSK even-row Hook-Length series for O(2n) (up to deg <= 10)
+        Zo_rsk = [
+            Fraction(
+                sum(
+                    f_cache[lam]
+                    for lam in all_parts[m]
+                    if len(lam) <= 2 * n and all(row % 2 == 0 for row in lam)
+                ),
+                math.factorial(m),
+            )
+            if m % 2 == 0 else Fraction(0)
+            for m in range(d_ord + 1)
+        ]
+        assert all(2 * o - s == so for o, s, so in zip(Zo_rsk, Zsp, Zso))
         gauss_2n = Fraction(1, (2 ** n) * math.factorial(n))
-        assert Zo[2 * n] == gauss_2n
+        assert Zo_rsk[2 * n] == gauss_2n
         assert Zsp[2 * n] == gauss_2n - Fraction(1, math.factorial(2 * n))
         assert Zso[2 * n] == gauss_2n + Fraction(1, math.factorial(2 * n))
-        c13[f"SO({2*n})_vs_O({2*n})_Sp({n-1})"] = "EXACT_PARITY_IDENTITY_VERIFIED"
+        c13[f"SO({2*n})_vs_RSK_O({2*n})_Sp({n-1})"] = "EXACT_NONCIRCULAR_PARITY_VERIFIED"
     certs["C13_SO_O_Sp_parity_identity"] = {"status": "PASS", "data": c13}
 
-    # C14: Exact 1D transfer-operator trace & L=2 baryon splitting for SU(N) vs U(N)
+    # C14: Exact 1D transfer-operator L=1 and L=2 trace series for SU(N) vs U(N) and SO(2n+1) vs O(2n+1)
     c14 = {}
+    # For complex V: Tr(T_k^2) = sum_{a,b>=0} k^{a+b}/(a!b!) |E[chi^a conj(chi)^b]|^2.
+    # For U(N): E[chi^a conj(chi)^b] = delta_{ab} * sum_{l(lam)<=N, |lam|=a} (f^lam)^2.
+    # For SU(N): additionally (a,b)=(N,0) and (0,N) have E=1, while for 0 < a+b < N all a!=b vanish.
     for N in [3, 4, 5]:
         m_crit = N + 1
         rsk_sum = sum(f_cache[lam] ** 2 for lam in all_parts[m_crit] if len(lam) <= N)
         assert rsk_sum == math.factorial(m_crit) - 1
+        # Compute exact L=2 trace difference through degree N directly from monomial expectations
+        tr2_u = [Fraction(0)] * (N + 1)
+        tr2_su = [Fraction(0)] * (N + 1)
+        for a in range(N + 1):
+            for b in range(N + 1 - a):
+                deg_ab = a + b
+                if a == b:
+                    val = sum(f_cache[lam] ** 2 for lam in all_parts[a] if len(lam) <= N)
+                    term = Fraction(val * val, math.factorial(a) * math.factorial(b))
+                    tr2_u[deg_ab] += term
+                    tr2_su[deg_ab] += term
+                elif abs(a - b) == N:
+                    # (N,0) and (0,N) each have exact SU(N) expectation 1
+                    tr2_su[deg_ab] += Fraction(1, math.factorial(a) * math.factorial(b))
+        diff_su = [su - u for su, u in zip(tr2_su, tr2_u)]
+        assert all(diff_su[k] == 0 for k in range(N))
+        assert diff_su[N] == Fraction(2, math.factorial(N))
         c14[f"SU({N})_vs_U({N})"] = {
             f"L1_trace_m{m_crit}_coeff": f"{rsk_sum}/{math.factorial(m_crit)}",
-            f"L2_baryon_excess_k{N}": str(Fraction(2, math.factorial(N))),
+            f"L2_baryon_excess_k{N}": str(diff_su[N]),
+        }
+
+    # For real V = SO(2n+1) vs O(2n+1):
+    # Tr(T_k^2) = int int exp(2*k*chi(g)*chi(h)) dg dh = sum_{m>=0} ((2*k)^m / m!) * (E[chi^m])^2!
+    for n in [1, 2]:
+        N = 2 * n + 1
+        d_ord = N + 2
+        exp_p = [Fraction(1, math.factorial(k)) for k in range(d_ord + 1)]
+        Mp = [[poly_add(bessel_series(abs(j - k), 2, d_ord), bessel_series(j + k + 1, 2, d_ord), Fraction(-1))
+               for k in range(n)] for j in range(n)]
+        Zso = poly_mul(exp_p, poly_det(Mp, d_ord), d_ord)
+        Zo = [(Zso[k] + Zso[k] * ((-1) ** k)) * Fraction(1, 2) for k in range(d_ord + 1)]
+        # Moments M_m = m! * Z[m]
+        tr2_so = [Fraction(2 ** m, math.factorial(m)) * ((Zso[m] * math.factorial(m)) ** 2) for m in range(d_ord + 1)]
+        tr2_o = [Fraction(2 ** m, math.factorial(m)) * ((Zo[m] * math.factorial(m)) ** 2) for m in range(d_ord + 1)]
+        diff_so = [a - b for a, b in zip(tr2_so, tr2_o)]
+        assert all(diff_so[k] == 0 for k in range(N))
+        expected_excess = Fraction(2 ** N, math.factorial(N))
+        assert diff_so[N] == expected_excess
+        c14[f"SO({N})_vs_O({N})"] = {
+            f"L2_det_excess_k{N}": str(diff_so[N]),
         }
     certs["C14_1D_transfer_trace_and_baryon_split"] = {"status": "PASS", "data": c14}
 
@@ -718,6 +776,39 @@ def run_all_certificates() -> dict:
             "dyn_slowing_exp": str(Fraction(r, r + 1)),
         }
     certs["C15_multicritical_exponent_tower"] = {"status": "PASS", "data": c15}
+
+    # C16: Exact odd-N general-involution identity for SO(2n+1)(-h) through degree 10 (N = 1, 3, 5, 7)
+    # e^{-h^2/2} * Z_{SO(2n+1)}(-h) == e^{-h - h^2/2} * sum_{ell(lam) <= 2n} (h^|lam| / |lam|!) * f^lam
+    c16 = {}
+    exp_neg_h = [Fraction((-1) ** k, math.factorial(k)) for k in range(deg + 1)]
+    exp_neg_h2 = [
+        Fraction((-1) ** (k // 2), (2 ** (k // 2)) * math.factorial(k // 2)) if k % 2 == 0 else Fraction(0)
+        for k in range(deg + 1)
+    ]
+    exp_factor = poly_mul(exp_neg_h, exp_neg_h2, deg)
+    for n in [0, 1, 2, 3]:
+        N = 2 * n + 1
+        M_neg = [
+            [
+                poly_add(
+                    [c * ((-1) ** abs(j - k)) for c in bessel_series(abs(j - k), 2, deg)],
+                    [c * ((-1) ** (j + k + 1)) for c in bessel_series(j + k + 1, 2, deg)],
+                    Fraction(-1),
+                )
+                for k in range(n)
+            ]
+            for j in range(n)
+        ]
+        Z_so_neg = poly_mul(exp_neg_h, poly_det(M_neg, deg), deg)
+        lhs = poly_mul(exp_neg_h2, Z_so_neg, deg)
+        inv_sum = [
+            Fraction(sum(f_cache[lam] for lam in all_parts[m] if len(lam) <= 2 * n), math.factorial(m))
+            for m in range(deg + 1)
+        ]
+        rhs = poly_mul(exp_factor, inv_sum, deg)
+        assert lhs == rhs
+        c16[f"SO({N})_neg_general_involution_deg10"] = "EXACT_MATCH"
+    certs["C16_odd_SO_general_involution"] = {"status": "PASS", "data": c16}
 
     return certs
 

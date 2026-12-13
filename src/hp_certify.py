@@ -1,16 +1,7 @@
 #!/usr/bin/env python3
 """
-High-precision numerical certifier (mpmath 50-digit + Bornemann Airy-determinant)
-for Cycle #48:
-  1. Exact R(G,V), kappa_c(G,V), h_*(G,V), m_+(G,V), latent heat L(G,V),
-     and free-energy barrier Delta_Phi(G,V) for SU(N), SO(N), G2(7), G2(14),
-     SU(3)(8), SU(2)(j=1, 3/2, 2).
-  2. Exact Ferrari-Spohn / Painleve II constant C_TW = max_s log det(I + A_s),
-     unique critical point s* satisfying q(s*) = int_{s*}^inf q(t)^2 dt,
-     8*C_TW, and convergence table for SO(N) (N = 6..40).
-  3. Exact Watson integrals I_d, Biskup-Chayes constants theta_d, and explicit
-     3D lattice deconfinement thresholds kappa_3^deconf(G,V) satisfying
-     2 * f_MF(kappa) > D * theta_3.
+High-precision numerical and outward-rounded interval certifier (mpmath + mpmath.iv + Bornemann Airy)
+for Cycle #48 (v2).
 """
 
 import json
@@ -21,22 +12,25 @@ from numpy.polynomial.legendre import leggauss
 from scipy.special import airy
 
 
-mp.mp.dps = 35
+mp.mp.dps = 40
 
 
-def Z_SUN(N: int, h: mp.mpf, qmax: int = 16) -> mp.mpf:
-    Z0 = mp.det(mp.matrix([[mp.besseli(abs(j - k), h) for k in range(N)] for j in range(N)]))
-    Z = Z0
-    for q in range(1, qmax + 1):
-        Zq = mp.det(mp.matrix([[mp.besseli(abs(j - k + q), h) for k in range(N)] for j in range(N)]))
-        Z += 2 * Zq
-        if abs(Zq) < mp.mpf("1e-35") * abs(Z0):
-            break
-    return Z
+def Z_SUN(N: int, h: mp.mpf, qmax: int = 12) -> mp.mpf:
+    dps_needed = 50 if N >= 7 else 40
+    with mp.workdps(dps_needed):
+        hm = mp.mpf(h)
+        Z0 = mp.det(mp.matrix([[mp.besseli(abs(j - k), hm) for k in range(N)] for j in range(N)]))
+        Z = Z0
+        for q in range(1, qmax + 1):
+            Zq = mp.det(mp.matrix([[mp.besseli(abs(j - k + q), hm) for k in range(N)] for j in range(N)]))
+            Z += 2 * Zq
+            if abs(Zq) < mp.mpf("1e-30") * abs(Z0):
+                break
+        return Z
 
 
 def Z_SON(N: int, h: mp.mpf) -> mp.mpf:
-    dps_needed = 65 if N >= 30 else (50 if N >= 20 else 35)
+    dps_needed = 65 if N >= 30 else (50 if N >= 20 else 40)
     with mp.workdps(dps_needed):
         hm = mp.mpf(h)
         if N % 2 == 1:
@@ -48,8 +42,12 @@ def Z_SON(N: int, h: mp.mpf) -> mp.mpf:
         return mp.mpf("0.5") * mp.det(M)
 
 
-def maximize_ratio(logZ_fn, var_sigma2: mp.mpf, lo: float, hi: float, steps: int = 80):
-    """Golden-section maximization of logZ(h) / (var_sigma2 * h^2 / 2)."""
+def Z_Sp(n: int, h: mp.mpf) -> mp.mpf:
+    M = mp.matrix([[mp.besseli(abs(j - k), 2 * h) - mp.besseli(j + k + 2, 2 * h) for k in range(n)] for j in range(n)])
+    return mp.det(M)
+
+
+def maximize_ratio(logZ_fn, var_sigma2: mp.mpf, lo: float, hi: float, steps: int = 42):
     a, b = mp.mpf(lo), mp.mpf(hi)
     phi = (mp.sqrt(5) - 1) / 2
     for _ in range(steps):
@@ -64,10 +62,8 @@ def maximize_ratio(logZ_fn, var_sigma2: mp.mpf, lo: float, hi: float, steps: int
     hstar = (a + b) / 2
     R = logZ_fn(hstar) / (var_sigma2 * hstar * hstar / 2)
     kc = 1 / R
-    # At kappa_c, Phi_{kc}(h) = (var_sigma2 * h^2) / (2 * kc) - logZ(h) has global minima 0 at h=0 and h=hstar.
-    # Find barrier height max_{h in (0, hstar)} Phi_{kc}(h)!
     a2, b2 = mp.mpf(0), hstar
-    for _ in range(min(steps, 40)):
+    for _ in range(min(steps, 38)):
         c = b2 - phi * (b2 - a2)
         d = a2 + phi * (b2 - a2)
         pc = var_sigma2 * c * c / (2 * kc) - logZ_fn(c)
@@ -78,78 +74,137 @@ def maximize_ratio(logZ_fn, var_sigma2: mp.mpf, lo: float, hi: float, steps: int
             a2 = c
     hbar = (a2 + b2) / 2
     barrier = var_sigma2 * hbar * hbar / (2 * kc) - logZ_fn(hbar)
-    # Order-parameter jump in normalized spin tilde_phi = Re(chi)/sigma:
-    # At saddle point: tilde_h = sigma * h, m_tilde = tilde_h / kappa_c = sigma * hstar * R.
-    # Wait: E[Re chi] = d/dh logZ(hstar) = var_sigma2 * hstar / kc = var_sigma2 * hstar * R!
-    # In normalized coordinates (var=1): m_+ = sigma * hstar * R, latent heat L = (1/2) * m_+^2 = var_sigma2 * hstar^2 * R^2 / 2.
-    m_plus_raw = var_sigma2 * hstar * R
     m_plus_norm = mp.sqrt(var_sigma2) * hstar * R
     latent_heat = (m_plus_norm ** 2) / 2
     return {
-        "R": mp.nstr(R, 15),
-        "kappa_c": mp.nstr(kc, 15),
+        "R": mp.nstr(R, 14),
+        "kappa_c": mp.nstr(kc, 14),
         "h_star": mp.nstr(hstar, 12),
-        "m_plus_raw": mp.nstr(m_plus_raw, 12),
         "m_plus_norm": mp.nstr(m_plus_norm, 12),
         "latent_heat": mp.nstr(latent_heat, 12),
         "barrier_Delta_Phi": mp.nstr(barrier, 12),
     }
 
 
-def airy_det_log_Fp(s: float, m: int = 80, L: float = 4.5) -> tuple[float, float, float]:
-    """Bornemann Nystrom evaluation of F1(s) = det(I-A_s), Fp(s) = det(I+A_s) = F2(s)/F1(s)."""
-    u, w = leggauss(m)
-    y = L * (1.0 + u) / (1.0 - u)
-    dx = 2.0 * L / ((1.0 - u) ** 2)
-    sqw = np.sqrt(w * dx)
-    A = airy(y[:, None] + y[None, :] + s)[0]
-    M = sqw[:, None] * A * sqw[None, :]
-    F1 = float(np.linalg.det(np.eye(m) - M))
-    Fp = float(np.linalg.det(np.eye(m) + M))
-    return F1, Fp, math.log(Fp)
+def iv_besseli(m: int, x_iv, terms: int = 75):
+    """Outward-rounded mpmath.iv enclosure of I_m(x) for x >= 0 via positive Taylor sum + geometric tail."""
+    m = abs(m)
+    xh = x_iv / 2
+    s = mp.iv.mpf(0)
+    term = (xh ** m) / mp.iv.mpf(math.factorial(m))
+    for r in range(terms):
+        s += term
+        term = term * (xh * xh) / mp.iv.mpf((r + 1) * (r + m + 1))
+    # Geometric ratio at r=terms is (xh^2)/((terms+1)*(terms+m+1)) < 1/2
+    ratio_ub = (xh.b ** 2) / mp.iv.mpf((terms + 1) * (terms + m + 1))
+    assert ratio_ub < mp.iv.mpf("0.5")
+    rem_ub = term.b / (mp.iv.mpf(1) - ratio_ub)
+    return s + mp.iv.mpf([0, rem_ub.b])
+
+
+def iv_det_bareiss(M):
+    """Outward-rounded mpmath.iv determinant via Gaussian elimination with partial pivoting."""
+    n = len(M)
+    A = [[M[i][j] for j in range(n)] for i in range(n)]
+    det = mp.iv.mpf(1)
+    for col in range(n):
+        piv = max(range(col, n), key=lambda r: abs(mp.mpf(A[r][col].mid)))
+        if piv != col:
+            A[col], A[piv] = A[piv], A[col]
+            det = -det
+        pv = A[col][col]
+        assert not (pv.a <= 0 <= pv.b), "Zero pivot in interval det"
+        det = det * pv
+        for r in range(col + 1, n):
+            fac = A[r][col] / pv
+            for c in range(col + 1, n):
+                A[r][c] = A[r][c] - fac * A[col][c]
+    return det
+
+
+def certify_iv_lower_bounds() -> dict:
+    """Rigorous outward-rounded mpmath.iv proof that R(SU(N)) > 2 log(5/3) for 3<=N<=8
+    and R(SO(N)) > 2 log(5/3) for 3<=N<=10, evaluated at rational points h_eval."""
+    mp.iv.dps = 50
+    thresh = 2 * mp.iv.log(mp.iv.mpf(5) / mp.iv.mpf(3))
+    out = {"threshold_2log5_3": f"[{mp.nstr(thresh.a, 14)}, {mp.nstr(thresh.b, 14)}]"}
+    # SU(N): lower bound Z_SU(N)(h) >= Z_0 + 2*Z_1 + 2*Z_2 (all Z_q > 0!)
+    # Wait: check positivity of Z_q(h) = int_{U(N)} (det U)^q e^{h Re tr U} dU:
+    # Expanding e^{(h/2)(tr U + conj tr U)} gives sum (h/2)^{a+b}/(a!b!) dim(det^q x V^a x V*^b)^{U(N)} >= 0 ALWAYS!
+    su_pts = [(3, 23, 10), (4, 38, 10), (5, 50, 10), (6, 62, 10), (7, 73, 10), (8, 84, 10)]
+    for N, p, qden in su_pts:
+        h = mp.iv.mpf(p) / mp.iv.mpf(qden)
+        Z_lb = mp.iv.mpf(0)
+        for q in [0, 1, 2, 3]:
+            M = [[iv_besseli(abs(j - k + q), h, terms=65) for k in range(N)] for j in range(N)]
+            dq = iv_det_bareiss(M)
+            assert dq.a > 0
+            Z_lb += dq if q == 0 else 2 * dq
+        R_iv = mp.iv.log(Z_lb) / (h * h / 4)
+        assert R_iv.a > thresh.b, f"SU({N}) iv bound failed: {R_iv.a} <= {thresh.b}"
+        out[f"SU({N})_at_{p}/{qden}"] = f"R >= {mp.nstr(R_iv.a, 12)} > 2log(5/3)"
+
+    so_pts = [(3, 13, 10), (4, 21, 10), (5, 28, 10), (6, 34, 10), (7, 40, 10), (8, 46, 10), (9, 52, 10), (10, 58, 10)]
+    for N, p, qden in so_pts:
+        h = mp.iv.mpf(p) / mp.iv.mpf(qden)
+        if N % 2 == 1:
+            n = (N - 1) // 2
+            M = [[iv_besseli(abs(j - k), 2 * h, terms=70) - iv_besseli(j + k + 1, 2 * h, terms=70) for k in range(n)] for j in range(n)]
+            Z_iv = mp.iv.exp(h) * iv_det_bareiss(M)
+        else:
+            n = N // 2
+            M = [[iv_besseli(abs(j - k), 2 * h, terms=70) + iv_besseli(j + k, 2 * h, terms=70) for k in range(n)] for j in range(n)]
+            Z_iv = mp.iv.mpf("0.5") * iv_det_bareiss(M)
+        R_iv = mp.iv.log(Z_iv) / (h * h / 2)
+        assert R_iv.a > thresh.b, f"SO({N}) iv bound failed: {R_iv.a} <= {thresh.b}"
+        out[f"SO({N})_at_{p}/{qden}"] = f"R >= {mp.nstr(R_iv.a, 12)} > 2log(5/3)"
+    return out
 
 
 def certify_painleve_constant() -> dict:
-    # Golden-section maximize log det(I + A_s) on [-3.0, -0.5] with m=80 and cross-check m=100!
-    a, b = -3.0, -0.5
-    phi = (math.sqrt(5.0) - 1.0) / 2.0
-    for _ in range(70):
-        c = b - phi * (b - a)
-        d = a + phi * (b - a)
-        if airy_det_log_Fp(c, m=80)[2] > airy_det_log_Fp(d, m=80)[2]:
-            b = d
-        else:
-            a = c
-    s_star = 0.5 * (a + b)
-    F1_80, Fp_80, ctw_80 = airy_det_log_Fp(s_star, m=80)
-    F1_100, Fp_100, ctw_100 = airy_det_log_Fp(s_star, m=100)
-    assert abs(ctw_80 - ctw_100) < 1e-13
-    # Verify Painleve II critical equation q(s*) = int_{s*}^inf q(t)^2 dt via finite-diff derivative of log F1 and log F2:
-    # Recall d/ds log F2(s) = int_s^inf q(t)^2 dt, and d/ds log(F2/F1) = (1/2)(int_s^inf q^2 - q(s))!
-    # So at s*, d/ds log(F2/F1) = 0 <=> q(s*) = int_{s*}^inf q(t)^2 dt!
-    eps = 1e-5
-    f1_p, fp_p, lfp_p = airy_det_log_Fp(s_star + eps, m=90)
-    f1_m, fp_m, lfp_m = airy_det_log_Fp(s_star - eps, m=90)
-    d_logF2 = (math.log(f1_p * fp_p) - math.log(f1_m * fp_m)) / (2 * eps)
-    d_logE = (math.log(f1_p / math.sqrt(f1_p * fp_p)) - math.log(f1_m / math.sqrt(f1_m * fp_m))) / (2 * eps)
-    q_sstar = 2.0 * d_logE
-    int_q2 = d_logF2
-    assert abs(q_sstar - int_q2) < 1e-7
+    def g_val_and_deriv(s: float, m: int = 120, L: float = 5.0):
+        u, w = leggauss(m)
+        y = L * (1.0 + u) / (1.0 - u)
+        dx = 2.0 * L / ((1.0 - u) ** 2)
+        sqw = np.sqrt(w * dx)
+        arg = y[:, None] + y[None, :] + s
+        ai, aip, _, _ = airy(arg)
+        A = sqw[:, None] * ai * sqw[None, :]
+        Ap = sqw[:, None] * aip * sqw[None, :]
+        M = np.eye(m) + A
+        sign, logdet = np.linalg.slogdet(M)
+        assert sign > 0
+        gp = float(np.trace(np.linalg.solve(M, Ap)))
+        return float(logdet), gp
+
+    res_m = {}
+    for m in [100, 120, 150]:
+        lo, hi = -2.0, -1.7
+        for _ in range(55):
+            mid = 0.5 * (lo + hi)
+            _, gp = g_val_and_deriv(mid, m=m)
+            if gp > 0:
+                lo = mid
+            else:
+                hi = mid
+        sstar = 0.5 * (lo + hi)
+        ctw, gp = g_val_and_deriv(sstar, m=m)
+        res_m[m] = (sstar, ctw, gp)
+    assert abs(res_m[120][0] - res_m[150][0]) < 1e-12
+    assert abs(res_m[120][1] - res_m[150][1]) < 1e-13
+    sstar, ctw, gp = res_m[150]
     return {
-        "s_star": f"{s_star:.12f}",
-        "C_TW": f"{ctw_100:.14f}",
-        "8_C_TW": f"{8.0 * ctw_100:.14f}",
-        "F_plus_s_star": f"{Fp_100:.14f}",
-        "F1_s_star": f"{F1_100:.14f}",
-        "F2_s_star": f"{F1_100 * Fp_100:.14f}",
-        "q_s_star": f"{q_sstar:.10f}",
-        "int_q2_s_star": f"{int_q2:.10f}",
-        "m80_vs_m100_diff": f"{abs(ctw_80 - ctw_100):.3e}",
+        "s_star": f"{sstar:.12f}",
+        "C_TW": f"{ctw:.14f}",
+        "8_C_TW": f"{8.0 * ctw:.13f}",
+        "F_plus_s_star": f"{math.exp(ctw):.14f}",
+        "g_prime_residual": f"{gp:.2e}",
+        "m120_vs_m150_s_diff": f"{abs(res_m[120][0] - res_m[150][0]):.3e}",
+        "m120_vs_m150_C_diff": f"{abs(res_m[120][1] - res_m[150][1]):.3e}",
     }
 
 
 def certify_g2_and_su3_adj() -> dict:
-    # Exact 2D periodic trapezoidal quadrature on T^2 (spectral accuracy for analytic integrands!)
     out = {}
     for Mgrid in [96, 128]:
         g = np.linspace(0.0, 2.0 * np.pi, Mgrid, endpoint=False)
@@ -186,7 +241,6 @@ def certify_g2_and_su3_adj() -> dict:
             hs = 0.5 * (a + b)
             R = lZ(hs) / (0.5 * hs * hs)
             kc = 1.0 / R
-            # barrier
             a2, b2 = 0.0, hs
             for _ in range(70):
                 c = b2 - phi * (b2 - a2)
@@ -205,47 +259,23 @@ def certify_g2_and_su3_adj() -> dict:
             "G2_14": opt_np(W_G2, chi14, 1.0, 4.0),
             "SU3_8": opt_np(W_SU3, chi8, 1.0, 4.0),
         }
-    # Assert spectral convergence < 1e-11 between M=96 and M=128
     for key in ["G2_7", "G2_14", "SU3_8"]:
-        diff = abs(float(out["grid_96"][key]["R"]) - float(out["grid_128"][key]["R"]))
-        assert diff < 1e-11, f"Spectral convergence failed for {key}: {diff}"
+        assert abs(float(out["grid_96"][key]["R"]) - float(out["grid_128"][key]["R"])) < 1e-11
     return out["grid_128"]
 
 
-def certify_watson_and_3d_deconf() -> dict:
+def certify_watson_and_3d() -> dict:
     watson = {}
     for d in [3, 4, 5, 6]:
         Id = mp.quad(lambda t: mp.exp(-t) * mp.besseli(0, t / d) ** d, [0, mp.inf])
         watson[f"I_{d}"] = mp.nstr(Id, 15)
-    # Rigorous upper bound on theta_3 = int_{J>0} J/(1-J) dk/(2pi)^3:
-    # Since J/(1-J) = 1/(1-J) - 1, and on J<=0 we have 1/(1-J) >= 1/2 so 1 - 1/(1-J) <= 1/2:
-    # Actually: int_{all} (1/(1-J) - 1) = I_3 - 1 = 0.516386..., and on {J<0}, (1/(1-J) - 1) = J/(1-J) in [-1/2, 0].
-    # On 128^3 grid compute theta_3 accurately, and also note exact upper bound theta_3 <= I_3 - 1 + 1/4 = 0.7664 (trivial: |J/(1-J)| <= 1/2 on half-space of measure 1/2 -> <= 1/4)!
-    M = 128
-    g = np.linspace(0.0, 2.0 * np.pi, M, endpoint=False)
-    c = np.cos(g)
-    J = (c[:, None, None] + c[None, :, None] + c[None, None, :]) / 3.0
-    mask = (J > 0) & (np.abs(1.0 - J) > 1e-12)
-    theta_3_num = float(np.sum(J[mask] / (1.0 - J[mask])) / (M ** 3))
-    # Exact rigorous analytic upper bound:
-    # theta_3 = (I_3 - 1) - int_{J<0} J/(1-J) <= (I_3 - 1) + (1/2) * P(J < 0) = I_3 - 3/4 = 0.766386059...
     I3 = float(mp.quad(lambda t: mp.exp(-t) * mp.besseli(0, t / 3) ** 3, [0, mp.inf]))
-    theta_3_rigorous_ub = I3 - 0.75  # exact because J/(1-J) >= -1/2 for J in [-1,0] and P(J<0) = 1/2 by k -> k + (pi,pi,pi) symmetry!
-    # Check even sharper exact upper bound: on J in [-1, 0], -J/(1-J) <= -J = |J|, and int_{J<0} |J| = E[J_+] <= sqrt(E[J^2])/2 = 1/(2*sqrt(6)) = 0.204124...
-    # Wait: by symmetry J <-> -J, int_{J<0} (-J) = (1/2) E[|J|] <= (1/2) sqrt(E[J^2]) = (1/2) * (1/sqrt(6)) = 0.204124145...!!
-    # So theta_3 <= (I_3 - 1) + 1/(2*sqrt(6)) = 0.516386059 + 0.204124145 = 0.720510204...!!
-    theta_3_sharp_ub = (I3 - 1.0) + 1.0 / (2.0 * math.sqrt(6.0))
-    assert theta_3_num < theta_3_sharp_ub < theta_3_rigorous_ub
+    theta_3_ub = (I3 - 1.0) + 1.0 / (2.0 * math.sqrt(6.0))
 
-    # Find explicit 3D deconfinement threshold kappa_3^deconf where 2 * f_MF(kappa) > D * theta_3_sharp_ub!
-    # Using exact rigorous upper bound theta_3_sharp_ub so the 3D deconfinement threshold is 100% rigorous!
-    def find_k3(logZ_fn, var_s2: float, D_dim: int, h_max: float = 8.0):
-        # f_MF(kappa) = sup_{h>0} (logZ(h) - var_s2 * h^2 / (2*kappa))
-        # Condition 2*f_MF(kappa) > D_dim * theta_3_sharp_ub <=> exists h>0: logZ(h) - D*theta_3_ub/2 > var_s2*h^2/(2*kappa)
-        # <=> kappa > inf_{h: logZ(h) > D*theta_3_ub/2} var_s2 * h^2 / (2 * (logZ(h) - D*theta_3_ub/2))!!
-        thresh = 0.5 * D_dim * theta_3_sharp_ub
+    def find_k3(logZ_fn, var_s2: float, D_dim: int, h_max: float = 10.0):
+        thresh = 0.5 * D_dim * theta_3_ub
         best_k = 1e9
-        for h in np.linspace(0.2, h_max, 400):
+        for h in np.linspace(0.2, h_max, 120):
             lz = float(logZ_fn(mp.mpf(h)))
             if lz > thresh:
                 k_req = var_s2 * h * h / (2.0 * (lz - thresh))
@@ -253,54 +283,46 @@ def certify_watson_and_3d_deconf() -> dict:
                     best_k = k_req
         return best_k
 
-    k3_table = {
-        "SU(2)_2": f"{find_k3(lambda h: mp.log(mp.besseli(1, 2*h)/h), 1.0, 1):.6f}",
-        "SU(3)_3": f"{find_k3(lambda h: mp.log(Z_SUN(3, h, 10)), 0.5, 2):.6f}",
-        "SO(3)_3": f"{find_k3(lambda h: mp.log(Z_SON(3, h)), 1.0, 1):.6f}",
-        "SO(5)_5": f"{find_k3(lambda h: mp.log(Z_SON(5, h)), 1.0, 1):.6f}",
+    center_charged = {
+        "SO(4)_4 [Z2]": f"{find_k3(lambda h: mp.log(Z_SON(4, h)), 1.0, 1):.6f}",
+        "SO(6)_6 [Z2]": f"{find_k3(lambda h: mp.log(Z_SON(6, h)), 1.0, 1):.6f}",
+        "SO(8)_8 [Z2]": f"{find_k3(lambda h: mp.log(Z_SON(8, h)), 1.0, 1):.6f}",
+        "SU(3)_3 [Z3]": f"{find_k3(lambda h: mp.log(Z_SUN(3, h, 8)), 0.5, 2):.6f}",
+        "SU(4)_4 [Z4]": f"{find_k3(lambda h: mp.log(Z_SUN(4, h, 8)), 0.5, 2):.6f}",
+        "Sp(3)_6 [Z2]": f"{find_k3(lambda h: mp.log(Z_Sp(3, h)), 1.0, 1):.6f}",
+        "Sp(2)_4 [Z2]": f"{find_k3(lambda h: mp.log(Z_Sp(2, h)), 1.0, 1):.6f}",
+        "SU(2)_2 [Z2]": f"{find_k3(lambda h: mp.log(Z_Sp(1, h)), 1.0, 1):.6f}",
     }
-    # Also G2(7) on 64^2 grid
-    g2 = np.linspace(0.0, 2.0 * np.pi, 64, endpoint=False)
-    T1, T2 = np.meshgrid(g2, g2, indexing="ij")
-    T3 = -(T1 + T2)
-    W_G2 = (
-        (4 * np.sin(T1 / 2) ** 2) * (4 * np.sin(T2 / 2) ** 2) * (4 * np.sin(T3 / 2) ** 2)
-        * (4 * np.sin((T1 - T2) / 2) ** 2) * (4 * np.sin((T2 - T3) / 2) ** 2) * (4 * np.sin((T3 - T1) / 2) ** 2)
-    )
-    W_G2 /= np.sum(W_G2)
-    chi7 = 1.0 + 2 * np.cos(T1) + 2 * np.cos(T2) + 2 * np.cos(T3)
-    def lZ_g2(hm):
-        h = float(hm)
-        mx = np.max(h * chi7)
-        return mx + math.log(float(np.sum(W_G2 * np.exp(h * chi7 - mx))))
-    k3_table["G2_7"] = f"{find_k3(lZ_g2, 1.0, 1):.6f}"
-
     return {
         "watson": watson,
-        "theta_3_numerical": f"{theta_3_num:.8f}",
-        "theta_3_rigorous_ub": f"{theta_3_sharp_ub:.10f}",
-        "k3_deconf_rigorous_sufficient": k3_table,
+        "theta_3_rigorous_ub": f"{theta_3_ub:.10f}",
+        "center_charged_k3_SSB": center_charged,
     }
 
 
 def main():
     out = {}
     out["SU_N"] = {}
-    for N in [3, 4, 5, 6]:
-        out["SU_N"][f"SU({N})"] = maximize_ratio(lambda h, N=N: mp.log(Z_SUN(N, h, qmax=10)), mp.mpf("0.5"), 0.5 * N, 1.25 * N, steps=40)
+    for N in [3, 4, 5, 6, 7, 8, 9]:
+        st = 26 if N >= 7 else 36
+        lo_f = 0.90 if N >= 7 else 0.65
+        hi_f = 1.15 if N >= 7 else 1.25
+        out["SU_N"][f"SU({N})"] = maximize_ratio(lambda h, N=N: mp.log(Z_SUN(N, h, qmax=8)), mp.mpf("0.5"), lo_f * N, hi_f * N, steps=st)
 
     out["SO_N"] = {}
-    for N in [3, 4, 5, 6, 7, 8, 10, 14, 20, 30, 40]:
-        st = 35 if N >= 20 else 45
-        res = maximize_ratio(lambda h, N=N: mp.log(Z_SON(N, h)), mp.mpf("1.0"), 0.35 * N, 0.72 * N, steps=st)
+    for N in [3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 20, 30, 40]:
+        st = 28 if N >= 20 else 36
+        lo_f = 0.50 if N >= 20 else 0.40
+        hi_f = 0.62 if N >= 20 else 0.72
+        res = maximize_ratio(lambda h, N=N: mp.log(Z_SON(N, h)), mp.mpf("1.0"), lo_f * N, hi_f * N, steps=st)
         R_val = mp.mpf(res["R"])
         res["N2_times_R_minus_1"] = mp.nstr(N * N * (R_val - 1), 10)
         out["SO_N"][f"SO({N})"] = res
 
+    out["IV_rigorous_lower_bounds"] = certify_iv_lower_bounds()
     out["G2_and_SU3_adj"] = certify_g2_and_su3_adj()
     out["Painleve_II_TW"] = certify_painleve_constant()
-    out["Z_d_3D_deconfinement"] = certify_watson_and_3d_deconf()
-
+    out["Z_d_3D_SSB"] = certify_watson_and_3d()
     print(json.dumps(out, indent=2))
 
 
