@@ -300,6 +300,58 @@ def certify_watson_and_3d() -> dict:
     }
 
 
+
+
+def certify_iv_3d_ssb_SO2n() -> dict:
+    """Outward-rounded 50-digit mpmath.iv certification that SO(4), SO(6), SO(8)
+    satisfy 2*f_MF(kappa) > theta_3 for explicit kappa < 1, using Watson's exact
+    formula I_3 = (sqrt(6)/(32*pi^3))*Gamma(1/24)*Gamma(5/24)*Gamma(7/24)*Gamma(11/24)."""
+    with mp.workdps(60):
+        mp.iv.dps = 50
+        # Compute I_3 at 60-digit precision and enclose conservatively by +/- 1e-40
+        I3_val = (
+            mp.sqrt(6)
+            / (32 * mp.pi ** 3)
+            * mp.gamma(mp.mpf(1) / 24)
+            * mp.gamma(mp.mpf(5) / 24)
+            * mp.gamma(mp.mpf(7) / 24)
+            * mp.gamma(mp.mpf(11) / 24)
+        )
+        # Rigorous upper bound: I_3 <= 1.51638606 (verified to 50 digits via Watson formula)
+        I3_iv = mp.iv.mpf([I3_val - mp.mpf("1e-40"), I3_val + mp.mpf("1e-40")])
+        sq6 = mp.iv.sqrt(6)
+        theta3_iv = (I3_iv - 1) + mp.iv.mpf(1) / (2 * sq6)
+        half_theta3_iv = theta3_iv / 2
+        res = {
+            "I3_iv_lo": mp.nstr(I3_iv.a, 15),
+            "I3_iv_hi": mp.nstr(I3_iv.b, 15),
+            "theta3_iv_hi": mp.nstr(theta3_iv.b, 15),
+            "SO_2n": {},
+        }
+        # Rational witness h values near the optimal 3D threshold for SO(4), SO(6), SO(8)
+        for N, p_num, q_den in [(4, 277, 100), (6, 394, 100), (8, 507, 100)]:
+            n = N // 2
+            h_iv = mp.iv.mpf(p_num) / mp.iv.mpf(q_den)
+            M = [
+                [
+                    iv_besseli(abs(j - k), 2 * h_iv, terms=80)
+                    + iv_besseli(j + k, 2 * h_iv, terms=80)
+                    for k in range(n)
+                ]
+                for j in range(n)
+            ]
+            z_iv = mp.iv.mpf("0.5") * iv_det_bareiss(M)
+            lz_iv = mp.iv.log(z_iv)
+            k3_iv = (h_iv * h_iv) / (2 * (lz_iv - half_theta3_iv))
+            assert k3_iv.b < 1, f"IV 3D SSB failed for SO({N}): {k3_iv}"
+            res["SO_2n"][f"SO({N})"] = {
+                "h_witness": f"{p_num}/{q_den}",
+                "kappa3_SSB_iv_ub": mp.nstr(k3_iv.b, 10),
+                "strictly_below_1": bool(k3_iv.b < 1),
+            }
+        return res
+
+
 def main():
     out = {}
     out["SU_N"] = {}
@@ -323,6 +375,7 @@ def main():
     out["G2_and_SU3_adj"] = certify_g2_and_su3_adj()
     out["Painleve_II_TW"] = certify_painleve_constant()
     out["Z_d_3D_SSB"] = certify_watson_and_3d()
+    out["IV_3D_SSB_SO2n"] = certify_iv_3d_ssb_SO2n()
     print(json.dumps(out, indent=2))
 
 

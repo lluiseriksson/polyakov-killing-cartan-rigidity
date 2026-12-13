@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Exact zero-float algebraic verification suite (C01-C15) for:
+Exact zero-float algebraic verification suite (C01-C16) for:
   Complete Killing-Cartan Classification of Strict Character Sub-Gaussianity,
   Exact Mean-Field and Z^d Polyakov-Loop Deconfinement Phase Transitions,
   Multicritical Sp(n) Exponents, and the Painleve II SO(N) Scaling Law.
