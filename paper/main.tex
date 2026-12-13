@@ -81,7 +81,7 @@ Our five main theorems prove:
 (3)~\emph{Exact Large-$N$ Painlev\'e~II / Ferrari--Spohn Law for $\SO(N)$}: combining the parity identities for $\SO(N)$ with Baik--Rains Tracy--Widom asymptotics, an elementary first-column RSK tail bound for both even and odd $N$, and a Miura-transform uniqueness proof yields $\lim_{N\to\infty} N^2(1-\kappa_c(\SO(N),\mathbf{N})) = 8\cC_{\mathrm{TW}}$ (numerically $3.2986933626\ldots$) and a non-vanishing coexistence barrier $\lim_{N\to\infty}\Delta\Phi(\SO(N),\mathbf{N}) = \cC_{\mathrm{TW}}$ (numerically $0.4123366703\ldots$, with interval-certified lower bound $\cC_{\mathrm{TW}} \ge 0.409785$), where $\cC_{\mathrm{TW}} = \max_{s\in\R}\log\det(I+\cA_s)$ is attained uniquely at $s^*$ (numerically $-1.8729287041\ldots$).
 (4)~\emph{Non-Perturbative $\Z^d$ Lattice Deconfinement}: a self-contained positive-spectrum Hubbard--Stratonovich upper bound and Fr\"ohlich--Simon--Spencer reflection-positivity infrared bound establish two-sided high-dimensional asymptotics around $\cR(G,V)^{-1}$, unconditional $3$D spontaneous $\Z_2$ center-symmetry breaking strictly below $\kappa_{\mathrm{sp}} = 1$ for $\SO(2n)$ at $n = 2, 3, 4$ (outward-rounded interval bounds $\kappa_c^{\mathrm{SSB}} \le 0.978003, 0.989932, 0.994234$) and all sufficiently large $n$ (via a rigorous interval-certified Rayleigh-trace lower bound $2\cC_{\mathrm{TW}} \ge 0.819571 > 0.720511 \ge \vartheta_3$), macroscopic Polyakov-loop bounds for centerless groups, and high-dimensional first-order coexistence via Biskup--Chayes theory.
 (5)~\emph{1D Transfer-Operator Spectral Dichotomy}: exact Mehler trace comparison and an $L=1$ parity/phase degeneracy versus strict $L \ge 2$ excess (equal at $L=2$ to $2\kappa^N/N!$ for $\SU(N)$ and $2^{2n+1}\kappa^{2n+1}/(2n+1)!$ for $\SO(2n+1)$).
-Algebraic, combinatorial, Cartan-matrix, and rational-gap certificates are verified across four layers in a public MIT repository, including 20 zero-float certificates (\texttt{AST=(0,0,0)}), 50-digit outward-rounded \texttt{mpmath.iv} enclosures, and a 34-theorem pure-\texttt{Init} Lean~4.36.0 discrete algebraic skeleton.\footnote{Companion MIT repository: \url{https://github.com/lluiseriksson/polyakov-killing-cartan-rigidity}.}
+Algebraic, combinatorial, Cartan-matrix, and rational-gap certificates are verified across four layers in a public MIT repository, including 20 zero-float certificates (\texttt{AST=(0,0,0)}), 50-digit outward-rounded \texttt{mpmath.iv} enclosures, and a 34-theorem pure-\texttt{Init} Lean~4.36.0 discrete arithmetic skeleton.\footnote{Companion MIT repository: \url{https://github.com/lluiseriksson/polyakov-killing-cartan-rigidity}.}
 \end{abstract}
 
 \tableofcontents
@@ -150,7 +150,7 @@ where $C_{N+1} = \frac{1}{N+2}\binom{2N+2}{N+1}$ denotes the $(N+1)$-th Catalan 
 \item \emph{Tier~II (Quartic tensor-square obstruction $\kappa_4 > 0$)}: every remaining pair whose image $(\rho(G), V)$ is not isomorphic to $(\SU(N),\mathbf{N})$, $(\SU(N),\overline{\mathbf{N}})$, or $(\SO(N),\mathbf{N})$ (thus excluding the low-rank defining images $(\Sp(2),\mathbf{5}) \to (\SO(5),\mathbf{5})$, $(\SU(4),\mathbf{6}) \to (\SO(6),\mathbf{6})$, and $\Spin(8)$ triality $\mathbf{8}_s,\mathbf{8}_c \to (\SO(8),\mathbf{8})$) satisfies $\|V \otimes V^*\|_2^2 \ge 3$ (complex, giving $\kappa_4 \ge 3/8$) or $\|V \otimes V\|_2^2 \ge 4$ (real/pseudoreal, giving $\kappa_4 \ge 1$). This includes $(E_7,\mathbf{56})$ ($\kappa_4 = 1$), $(\Spin(7),\mathbf{8})$ ($\kappa_4 = 1$), $(\Spin(9),\mathbf{16})$ ($\kappa_4 = 2$), $(\Spin(10),\mathbf{16})$ ($\kappa_4 = 5/8$), and all remaining non-defining irreps of $\Sp(n)$ outside Tier~I (e.g.\ $\Lambda^2_0(\mathbf{2n})$, whereas $\mathrm{Adj}(\Sp(n)) = \Sym^2(\mathbf{2n})$ lies in Tier~I).
 \item \emph{Tier~III (Determinant anomaly $\kappa_3 = \cdots = \kappa_{N-1} = 0$, $\kappa_N > 0$)}: the sole remaining simple pairs are $(\SU(N),\mathbf{N})$ and $(\SU(N),\overline{\mathbf{N}})$ ($N \ge 4$, with $\kappa_N = 2^{1-N}$ and $\kappa_{N+2} = -(N+2)2^{-(N+1)}$), and pairs with image $(\SO(N),\mathbf{N})$ ($N \ge 5$, including $\Spin(N)$ in $\mathbf{N}$ and $\Spin(8)$ triality $\mathbf{8}_s, \mathbf{8}_c$, with $\kappa_N = 1$ and $\kappa_{N+2} = -(N+1)$).
 \end{itemize}
-\item \textbf{Uniform spectral-isolation gap.} Every Tier~I or Tier~II pair satisfies $\cR(G,V) \ge 2\log(5/3) = 1.021651\ldots$ in the real or pseudoreal case (improving to $\cR \ge 2\log(43/24) = 1.166292\ldots$ for Tier~I real/pseudoreal) and $\cR(G,V) \ge 4\log(83/64) = 1.039830\ldots$ in the complex case (improving to $\cR \ge 4\log(127/96) = 1.119355\ldots$ for Tier~I complex). Consequently, \emph{only} Tier~III defining families can ever enter the open interval $(1, 2\log(5/3))$. Outward-rounded interval arithmetic (\texttt{mpmath.iv}) certifies $\cR(\SU(N),\mathbf{N}) > 2\log(5/3)$ for $3 \le N \le 8$ and $\cR(\SO(N),\mathbf{N}) > 2\log(5/3)$ for $3 \le N \le 10$, while Theorem~\ref{thm:painleve} proves rigorously that $\SO(N)$ enters $(1, 2\log(5/3))$ for all sufficiently large $N$ (for the computed values in Table~\ref{tab:sun_son}, at $N = 11, 14, 20, 30, 40$ for $\SO(N)$ and $N = 9$ for $\SU(N)$).
+\item \textbf{Uniform spectral-isolation gap.} Every Tier~I or Tier~II pair satisfies $\cR(G,V) \ge 2\log(5/3) = 1.021651\ldots$ in the real or pseudoreal case (improving to $\cR \ge 2\log(43/24) = 1.166292\ldots$ for Tier~I real/pseudoreal) and $\cR(G,V) \ge 4\log(83/64) = 1.039830\ldots$ in the complex case (improving to $\cR \ge 4\log(127/96) = 1.119355\ldots$ for Tier~I complex). Consequently, \emph{only} Tier~III defining families can ever enter the open interval $(1, 2\log(5/3))$. Outward-rounded interval arithmetic (\texttt{mpmath.iv}) certifies $\cR(\SU(N),\mathbf{N}) > 2\log(5/3)$ for $3 \le N \le 8$ and $\cR(\SO(N),\mathbf{N}) > 2\log(5/3)$ for $3 \le N \le 10$, while Theorem~\ref{thm:painleve} proves rigorously that $\SO(N)$ enters $(1, 2\log(5/3))$ for all sufficiently large $N$ (for the computed values in Table~\ref{tab:sun_son}, at $N = 11, 14, 20, 30, 40$ for $\SO(N)$, and numerically at $N = 9$ for $\SU(N)$, where no large-$N$ asymptotic theorem is proved here).
 \end{enumerate}
 \end{theorem}
 
@@ -252,7 +252,7 @@ where $f'_d(\kappa-)$ denotes the left derivative of the convex function $f_d$. 
 \lim_{n\to\infty} 2 f_{\mathrm{MF}}^{\SO(2n)}(1) = 2\cC_{\mathrm{TW}} \ge 0.819571 > 0.720511 \ge \vartheta_3,
 \]
 implying unconditionally that $\kappa_c^{\mathrm{SSB}}(\Z^3; \SO(2n),\mathbf{2n}) < 1$ strictly for all sufficiently large $n$, while 50-digit outward-rounded interval arithmetic in Table~\ref{tab:3d_deconf} certifies $\kappa_c^{\mathrm{SSB}} \le 0.978003, 0.989932, 0.994234$ ($< 1$) for $\SO(4)$, $\SO(6)$, and $\SO(8)$ respectively.
-\item \textbf{High-dimensional first-order Gibbs-state coexistence.} Combining Theorem~\ref{thm:mean_field}(a), Theorem~\ref{thm:Zd}(a)--(b), and the Biskup--Chayes mean-field comparison theorem~\cite[Main Theorem, Corollary~1.2, Key Estimate (Section~1.4), and Corollary~3.3]{BiskupChayes2003} applied to~\eqref{eq:Zd_model}, for every compact connected simple $(G,V) \not\cong (\Sp(n),\mathbf{2n})$, there exists $d_0(G,V) < \infty$ such that for all $d \ge d_0(G,V)$ the $\Z^d$ Polyakov-loop model undergoes a genuine discontinuous first-order phase transition with coexisting extremal translation-invariant Gibbs states of strictly separated magnetization norms and energy densities at a coupling $\kappa_t(d;G,V) \to \cR(G,V)^{-1}$.
+\item \textbf{High-dimensional first-order Gibbs-state coexistence.} Combining Theorem~\ref{thm:mean_field}(a), Theorem~\ref{thm:Zd}(a)--(b), and the Biskup--Chayes mean-field comparison theorem~\cite[Section~1.4 (Main Theorem, Corollary~1.2, Key Estimate) and Section~3.2 (Lemma~3.3 with Eq.~(3.30) in its proof, and Corollary~3.4), numbering of \texttt{arXiv:math/0207242}]{BiskupChayes2003} applied to~\eqref{eq:Zd_model}, for every compact connected simple $(G,V) \not\cong (\Sp(n),\mathbf{2n})$, there exists $d_0(G,V) < \infty$ such that for all $d \ge d_0(G,V)$ the $\Z^d$ Polyakov-loop model undergoes a genuine discontinuous first-order phase transition with coexisting translation- and rotation-invariant Gibbs states (attached to extreme points of the free-energy subdifferential) of strictly separated magnetization norms and energy densities at a coupling $\kappa_t(d;G,V) \to \cR(G,V)^{-1}$.
 \end{enumerate}
 \end{theorem}
 
@@ -428,7 +428,7 @@ All four inequalities are certified purely in $\Q$ (and in Lean~4.36.0) via degr
 \toprule
 Group $G$ & Irrep & Type & $Z(G)$ & $V \otimes V$ (or $V \otimes V^*$) & $(\kappa_3, \kappa_4)$ & Tier & Order \\
 \midrule
-$\Sp(n)$ ($n \ge 1$) & $\mathbf{2n}$ & $\mathbb{H}$ & $\Z_2$ & $\mathbf{1} \oplus \Lambda^2_0 \oplus \Sym^2$ & $(0, -\delta_{n,1})$ & Sub-G & Cont.\ ($r{=}n$) \\
+$\Sp(n)$ ($n \ge 1$) & $\mathbf{2n}$ & $\mathbb{H}$ & $\Z_2$ & $\mathbf{1} \oplus \Lambda^2_0 \oplus \Sym^2$ ($\Lambda^2_0{=}0$ at $n{=}1$) & $(0, -\delta_{n,1})$ & Sub-G & Cont.\ ($r{=}n$) \\
 $\U(N)$ ($N \ge 1$) & $\mathbf{N}$ & $\C$ & $\U(1)$ & $\mathbf{1} \oplus \su(N)$ & $(0, -\tfrac{3}{8}\delta_{N,1})$ & Sub-G & Cont.\ ($r{=}N$) \\
 $\Ort(N)$ ($N \ge 1$) & $\mathbf{N}$ & $\R$ & $\Z_2$ & $\mathbf{1} \oplus \Lambda^2 \oplus \Sym^2_0$ & $(0, -2\delta_{N,1})$ & Sub-G & Cont.\ ($r{=}N$) \\
 \midrule
@@ -509,7 +509,7 @@ The exact same estimate around $u = 0$ (where $\nabla\widetilde{\Lambda}(0) = 0$
 \emph{Step 2 (Non-asymptotic shell bound via exponential Chebyshev and angular covering).}
 Set $K := 2 R_{\max} + 1$ and define the separating shell $A_M := \{g \in G^M : m_b - K/M \le \|\bar{\phi}_M(g)\| \le m_b + K/M\}$.
 Cover the unit sphere $S^{D-1}$ by $N_M$ unit vectors $\{e^{(j)}\}_{j=1}^{N_M}$ ($N_M = 2$ for $D=1$; $N_M = \lceil 2\pi \max(1, m_b+K)\, M \rceil$ for $D=2$) so that for every $m \in \R^D$ with $\|m\| \in [m_b - K/M, m_b + K/M]$, there exists $j$ with $e^{(j)}\cdot m \ge m_b - (K+1)/M$.
-Using $\mathcal{Z}_M(\kappa_c) \ge 1$, the shell bound $\frac{\kappa_c}{2}\|\bar{\phi}_M\|^2 \le \frac{\kappa_c}{2}(m_b + K/M)^2$, exponential Chebyshev with tilt $u_j = \rho_b e^{(j)}$, and Lemma~\ref{lem:phase_optimality} ($\widetilde{\Lambda}_{G,V}(\rho_b e^{(j)}) \le \widetilde{\Lambda}_{G,V}(\rho_b e_1)$):
+Using $\mathcal{Z}_M(\kappa_c) \ge 1$, the shell bound $\frac{\kappa_c}{2}\|\bar{\phi}_M\|^2 \le \frac{\kappa_c}{2}(m_b + K/M)^2$, exponential Chebyshev with tilt $u_j = \rho_b e^{(j)}$, and Lemma~\ref{lem:phase_optimality} ($D = 2$) together with moment non-negativity in Lemma~\ref{lem:kappa3_kappa4} ($D = 1$, giving $\widetilde{\Lambda}_{G,V}(-\rho_b) \le \widetilde{\Lambda}_{G,V}(\rho_b)$), so that $\widetilde{\Lambda}_{G,V}(\rho_b e^{(j)}) \le \widetilde{\Lambda}_{G,V}(\rho_b e_1)$:
 \begin{align*}
 \mu_{M,\kappa_c}(A_M)
 &\le \int_{A_M} e^{\frac{\kappa_c M}{2}\|\bar{\phi}_M\|^2}\,dg
@@ -647,7 +647,7 @@ Part~(a) is Lemma~\ref{lem:painleve_max}. For part~(b), the component averages o
 e^{-h^2/2} Z_{\SO(N)}(h) = 2\, e^{-h^2/2} Z_{\Ort(N)}(h) - p_N(h)
 \end{equation}
 for both even $N = 2n$ (where $\int_{\Ort^-(2n)} e^{h\chi}\,dg = Z_{\Sp(n-1)}(h)$) and odd $N = 2n+1$ (where $\int_{\Ort^-(2n+1)} e^{h\chi}\,dg = Z_{\SO(2n+1)}(-h)$).
-Denoting Baik--Rains's $\alpha$-model (diagonal fixed points) and $\beta$-model (anti-diagonal/negated points) Poissonized involution generating functions~\cite[Section~4, Theorem~4.1]{BaikRains2001b} (from~\cite[Theorem~4.2 and Corollary~4.3]{BaikRains2001a}) by $P_l^\square(t;\alpha)$ and $P_l^\boxtimes(t;\beta)$, we have the exact dictionary $e^{-h^2/2} Z_{\Ort(N)}(h) = P_N^\square(h; 0)$ for all $N$, $p_{2n}(h) = P_{2n-2}^\boxtimes(h; 0)$ for even $N = 2n$, and $p_{2n+1}(h) = P_{2n}^\square(h; 1)$ for odd $N = 2n+1$. By Baik--Rains~\cite[Proposition~7.3]{BaikRains2001b} (see also~\cite[Theorem~3.1]{BaikRains2001b}), along the scaling $2t = l - x(l/2)^{1/3}$ ($x \in \R$ fixed), $P_l^\square(t; 0) \to F_4^{\mathrm{TW}}(x)$, $P_l^\boxtimes(t; 0) \to F_1(x)$, and $P_l^\square(t; 1) \to F_1(x)$ as $l \to \infty$ (where~\cite[Section~2]{BaikRains2001b} uses the same $F_1$ and $F_4^{\mathrm{TW}}$ normalizations as~\eqref{eq:key_TW_identity}). Setting $t = h_N(s) = \frac{N}{2} - \frac{s}{2}(\frac{N}{2})^{1/3}$ and $l \in \{N, N-1, N-2\}$ gives $x = s + O(N^{-1/3})$; since $P_l^\square, P_l^\boxtimes$ are decreasing in $t$ and $F_4^{\mathrm{TW}}, F_1$ are continuous, the $O(N^{-1/3})$ shift drops out and yields, for both parities of $N$ and every fixed $s \in \R$,
+Denoting Baik--Rains's $\alpha$-model (diagonal fixed points) and $\beta$-model (anti-diagonal/negated points) Poissonized involution generating functions~\cite[Section~4, Theorem~4.1]{BaikRains2001b} (from~\cite[Theorem~4.2 and Corollary~4.3]{BaikRains2001a}) by $P_l^\square(t;\alpha)$ and $P_l^\boxtimes(t;\beta)$, we have the exact dictionary $e^{-h^2/2} Z_{\Ort(N)}(h) = P_N^\square(h; 0)$ for all $N$, $p_{2n}(h) = P_{2n-2}^\boxtimes(h; 0)$ for even $N = 2n$, and $p_{2n+1}(h) = P_{2n}^\square(h; 1)$ for odd $N = 2n+1$. By Baik--Rains~\cite[Proposition~7.3]{BaikRains2001b} (see also~\cite[Theorem~3.1]{BaikRains2001b}), along the scaling $2t = l - x(l/2)^{1/3}$ ($x \in \R$ fixed), $P_l^\square(t; 0) \to F_4^{\mathrm{TW}}(x)$, $P_l^\boxtimes(t; 0) \to F_1(x)$, and $P_l^\square(t; 1) \to F_1(x)$ as $l \to \infty$ (where~\cite[Section~2]{BaikRains2001b} uses the same $F_1$ and $F_4^{\mathrm{TW}}$ normalizations as~\eqref{eq:key_TW_identity}). Setting $t = h_N(s) = \frac{N}{2} - \frac{s}{2}(\frac{N}{2})^{1/3}$ and $l \in \{N, N-1, N-2\}$ gives $x = s + O(N^{-1/3})$; since $P_l^\square, P_l^\boxtimes$ are non-increasing in $t$ and $F_4^{\mathrm{TW}}, F_1$ are continuous, the $O(N^{-1/3})$ shift drops out and yields, for both parities of $N$ and every fixed $s \in \R$,
 \begin{equation}
 \label{eq:BR_limits}
 \lim_{N\to\infty} e^{-h_N(s)^2/2} Z_{\Ort(N)}(h_N(s)) = F_4^{\mathrm{TW}}(s), \qquad
@@ -745,7 +745,7 @@ For $d \ge 3$, $1 - \hat{J}(k) \asymp \|k\|^2$ near $k = 0$ is integrable on $[-
 by~\eqref{eq:Jplus_bound}. As $d \to \infty$, $I_d \to 1$ and $\vartheta_d \to 0$, so for every $\kappa > \cR^{-1}$, $\liminf_{d\to\infty} M_d(\kappa)^2 \ge 2 f_{\mathrm{MF}}(\kappa)/\kappa > 0$, yielding $\limsup_{d\to\infty} \kappa_c^{\mathrm{SSB}}(\Z^d; G, V) \le \cR(G,V)^{-1}$ for every center-charged pair.
 
 \emph{(c) Painlev\'e-driven $3$D $\Z_2$ center-symmetry breaking (with pure interval proof of $2\cC_{\mathrm{TW}} > \vartheta_3$).}
-For $d=3$, Watson's exact elliptic integral identity~\cite{Watson1939} gives
+For $d=3$, Watson's triple integral~\cite{Watson1939} in the Glasser--Zucker elliptic-integral form~\cite{GlasserZucker1977} gives
 \[
 I_3 = \frac{3(18 + 12\sqrt{2} - 10\sqrt{3} - 7\sqrt{6})}{\operatorname{AGM}\!\left(1,\sqrt{1-k_*^2}\right)^2}, \qquad k_* = (2-\sqrt{3})(\sqrt{3}-\sqrt{2});
 \]
@@ -760,7 +760,7 @@ Testing against the compactly supported unit vector $v(x) = \frac{1}{3}(3-x)\mat
 \cC_{\mathrm{TW}} \ge \log\det(I + \mathcal{A}_{s_0})
 \ge \Tr(\mathcal{A}_{s_0}) - \alpha + \log(1+\alpha) - \frac{\Tr(\mathcal{A}_{s_0}^2) - \alpha^2}{2(1-\rho)}.
 \]
-Evaluating the Borwein--Borwein AGM enclosure of $\Gamma(1/3)$ and term-by-term Airy power series in 50-digit outward-rounded \texttt{mpmath.iv} (implemented in \texttt{hp\_certify.py}, routine \texttt{certify\_iv\_3d\_ssb\_and\_painleve}) certifies $\alpha \in [0.717334, 0.717335]$, $\rho \le 0.153420$, and
+Evaluating the Borwein--Borwein AGM enclosure of $\Gamma(1/3)$~\cite{BorweinBorwein1987} and term-by-term Airy power series in 50-digit outward-rounded \texttt{mpmath.iv} (implemented in \texttt{hp\_certify.py}, routine \texttt{certify\_iv\_3d\_ssb\_and\_painleve}) certifies $\alpha \in [0.717334, 0.717335]$, $\rho \le 0.153420$, and
 \[
 2\cC_{\mathrm{TW}} \ge 2\log\det(I+\mathcal{A}_{s_0}) \ge 0.8195717 > 0.7205103 \ge \vartheta_3.
 \]
@@ -772,7 +772,7 @@ For any simple $(G,V) \not\cong (\Sp(n),\mathbf{2n})$, let $\rho_b \in (0, \rho_
 \[
 \Phi^{\mathrm{BC}}_{\kappa_c}(m) \ge \rho_b m_b - \widetilde{\Lambda}_{G,V}(\rho_b e_1) - \frac{\kappa_c}{2}m_b^2 = \frac{\rho_b^2}{2\kappa_c} - \widetilde{\Lambda}_{G,V}(\rho_b e_1) = \Delta\Phi(G,V) > 0.
 \]
-By continuity in $\kappa$ and compactness, there exist $\delta, \eta_0 > 0$ such that $\Phi^{\mathrm{BC}}_\kappa(m) + f_{\mathrm{MF}}(\kappa) \ge \frac{1}{2}\Delta\Phi(G,V)$ uniformly on $[\kappa_c-\delta, \kappa_c+\delta]$ whenever $|\|m\| - m_b| \le \eta_0$. By Biskup--Chayes~\cite[Section~1.4 (Main Theorem, Corollary~1.2, Key Estimate) and Section~3.2 (Lemma~3.2, Corollary~3.3)]{BiskupChayes2003} (referring to the numbering of \texttt{arXiv:math/0207242}), for every extreme point $[e_\star, m_\star] \in \operatorname{ext}\mathcal{K}_\star(\kappa, 0)$ on $\Z^d$ ($d \ge 3$), there exists a $\Z^d$-translation- and rotation-invariant Gibbs state $\nu_{\kappa,0}$ realizing both $2e_\star = \langle\tilde{\phi}(0)\cdot\tilde{\phi}(e_1)\rangle_{\nu_{\kappa,0}}$ and $m_\star = \langle\tilde{\phi}(0)\rangle_{\nu_{\kappa,0}}$ (the factor $2$ reflects that~\eqref{eq:Zd_model} sums each nearest-neighbor bond once with coefficient $\kappa/(2d)$), satisfying both
+By continuity in $\kappa$ and compactness, there exist $\delta, \eta_0 > 0$ such that $\Phi^{\mathrm{BC}}_\kappa(m) + f_{\mathrm{MF}}(\kappa) \ge \frac{1}{2}\Delta\Phi(G,V)$ uniformly on $[\kappa_c-\delta, \kappa_c+\delta]$ whenever $|\|m\| - m_b| \le \eta_0$. By Biskup--Chayes~\cite[Section~1.4 (Main Theorem, Corollary~1.2, Key Estimate) and Section~3.2 (Lemma~3.3 with Eq.~(3.30) in its proof, and Corollary~3.4)]{BiskupChayes2003} (referring to the numbering of \texttt{arXiv:math/0207242}), for every extreme point $[e_\star, m_\star] \in \operatorname{ext}\mathcal{K}_\star(\kappa, 0)$ on $\Z^d$ ($d \ge 3$), the $\Z^d$-translation- and rotation-invariant Gibbs state $\nu_{\kappa,0}$ constructed in Lemma~3.3 (Eq.~(3.30)) and used in Corollary~3.4 and the Key Estimate realizes both the energy-density coordinate and magnetization of $[e_\star, m_\star]$; with our convention~\eqref{eq:Zd_model} summing each nearest-neighbor bond once with coefficient $\kappa/(2d)$, this reads $2e_\star = \langle\tilde{\phi}(0)\cdot\tilde{\phi}(e_1)\rangle_{\nu_{\kappa,0}}$ and $m_\star = \langle\tilde{\phi}(0)\rangle_{\nu_{\kappa,0}}$ (whereas Eq.~(3.30) of~\cite{BiskupChayes2003} absorbs the factor $2$ into its definition of $e_\star$), and satisfies both
 \[
 \Phi^{\mathrm{BC}}_\kappa(m_\star) + f_{\mathrm{MF}}(\kappa) \le \frac{\kappa D R_{\max}^2}{2}\tilde{I}_d, \qquad
 0 \le 2e_\star - \|m_\star\|^2 \le D R_{\max}^2 \tilde{I}_d,
@@ -809,7 +809,7 @@ $(\SU(2),\mathbf{2})$ & $\Z_2$ ($-I \mapsto -1$) & $1$ & $1.000000$ & $1.619973$
 \end{table}
 
 \begin{remark}[Centerless Groups in $d = 3$]
-For centerless pairs such as $(G_2,\mathbf{7})$, $(\SO(3),\mathbf{3})$, and $(\SO(5),\mathbf{5})$, all moments $M_k = \dim(V^{\otimes k})^G$ are non-negative with $M_3 > 0$ or $M_5 > 0$, so $\langle \tilde{\phi}(g_0)\rangle_{\Lambda_\ell,\kappa} > 0$ for every $\kappa > 0$. Thus $M_3(\kappa)^2 > 0$ does not signify symmetry breaking for these groups; instead,~\eqref{eq:Zd_LRO} provides an explicit macroscopic lower bound on the squared Polyakov-loop expectation once $2 f_{\mathrm{MF}}(\kappa) > \vartheta_3$ (occurring at $\kappa \approx 0.6256$ for $(G_2,\mathbf{7})$, $0.9619$ for $(\SO(3),\mathbf{3})$, and $0.9857$ for $(\SO(5),\mathbf{5})$), while true phase coexistence is characterized by energy-density discontinuity (Theorem~\ref{thm:Zd}(d)).
+For centerless pairs such as $(G_2,\mathbf{7})$, $(\SO(3),\mathbf{3})$, and $(\SO(5),\mathbf{5})$, all moments $M_k = \dim(V^{\otimes k})^G$ are non-negative with $M_3 > 0$ or $M_5 > 0$, so $\langle \tilde{\phi}(g_0)\rangle_{\Lambda_\ell,\kappa} > 0$ for every $\kappa > 0$. Thus $M_3(\kappa)^2 > 0$ does not signify symmetry breaking for these groups; instead,~\eqref{eq:Zd_LRO} provides an explicit macroscopic lower bound on the squared Polyakov-loop expectation once $2 f_{\mathrm{MF}}(\kappa) > \vartheta_3$ (occurring numerically, non-interval-certified, at $\kappa \approx 0.6256$ for $(G_2,\mathbf{7})$, $0.9619$ for $(\SO(3),\mathbf{3})$, and $0.9857$ for $(\SO(5),\mathbf{5})$), while true phase coexistence is characterized by energy-density discontinuity (Theorem~\ref{thm:Zd}(d)).
 \end{remark}
 
 \subsection{Proof of Theorem~\ref{thm:1d_transfer}}
@@ -913,6 +913,11 @@ F.~Bornemann,
 \emph{On the numerical evaluation of Fredholm determinants},
 Math.\ Comp.\ \textbf{79} (2010), 871--915.
 
+\bibitem{BorweinBorwein1987}
+J.~M.~Borwein and P.~B.~Borwein,
+\emph{Pi and the AGM: A Study in Analytic Number Theory and Computational Complexity},
+Wiley, New York, 1987.
+
 \bibitem{BuldyginKozachenko2000}
 V.~V.~Buldygin and Yu.~V.~Kozachenko,
 \emph{Metric Characterization of Random Variables and Random Processes},
@@ -942,6 +947,11 @@ Commun.\ Math.\ Phys.\ \textbf{50} (1976), 79--95.
 I.~M.~Gessel,
 \emph{Symmetric functions and P-recursiveness},
 J.\ Combin.\ Theory Ser.\ A \textbf{53} (1990), 257--285.
+
+\bibitem{GlasserZucker1977}
+M.~L.~Glasser and I.~J.~Zucker,
+\emph{Extended Watson integrals for the cubic lattices},
+Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{74} (1977), 1800--1801.
 
 \bibitem{GreenKarsch1984}
 F.~Green and F.~Karsch,
