@@ -17,7 +17,7 @@ jobs:
       - name: Install pytest
         run: pip install pytest==8.3.4 mpmath==1.3.0 numpy==2.2.3 scipy==1.15.2
       - name: Run zero-float AST=(0,0,0) algebraic certifier
-        run: python3 src/verify_zero_float.py
+        run: python3 src/verify_zero_float.py > /tmp/ci_cert.json && diff -u certificates/cycle48_certificate.json /tmp/ci_cert.json
       - name: Run pytest with warnings as errors
         run: pytest -W error -v tests/test_polyakov_rigidity.py
       - name: Run 50-digit outward-rounded mpmath.iv interval certificates (Layer 4)
@@ -40,3 +40,4 @@ jobs:
           cat axioms.txt
           ! grep -q "Classical.choice" axioms.txt
           ! grep -q "sorryAx" axioms.txt
+          python3 -c "import re; txt=open('axioms.txt').read(); ax=re.findall(r'depends on axioms: \[(.*?)\]', txt); bad=[a for g in ax for a in [x.strip() for x in g.split(',')] if a not in {'propext','Quot.sound'}]; assert not bad, bad; print('AXIOM_WHITELIST_OK')" 

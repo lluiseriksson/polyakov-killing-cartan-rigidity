@@ -25,7 +25,7 @@ python3 src/verify_zero_float.py
 pytest -W error -v tests/test_polyakov_rigidity.py
 
 # Layer 3: Pure Init-only Lean 4.36.0 discrete algebraic skeleton (34/34 audited theorems, 0 sorry, 0 Classical.choice)
-cd lean && lake build PolyakovRigidity && lake env lean -DwarningAsError=true PolyakovRigidity.lean && lake env lean AuditAxioms.lean
+cd lean && lake build PolyakovRigidity && lake env lean -DwarningAsError=true PolyakovRigidity.lean && lake env lean -DwarningAsError=true AuditAxioms.lean
 
 # Layer 4 (fast CI subset): 50-digit outward-rounded mpmath.iv interval certificates
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -c "import src.hp_certify as h; h.certify_iv_lower_bounds(); h.certify_iv_3d_ssb_and_painleve(); print('IV_CERTS_PASS')"

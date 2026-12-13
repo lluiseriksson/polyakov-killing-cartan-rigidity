@@ -352,7 +352,7 @@ def certify_iv_3d_ssb_and_painleve() -> dict:
                 b_k = b_k / ((3 * k + 4) * (3 * k + 3))
                 xp = xp * x3
             R = mp.iv.mpf(max(abs(mp.mpf(x_iv.a)), abs(mp.mpf(x_iv.b))))
-            assert ((R ** 3) / ((3 * K + 2) * (3 * K + 3))).b < mp.mpf("0.5")
+            assert ((R ** 3) / (3 * K * (3 * K + 2))).b < mp.mpf("0.5")
             rem_iv_u = (abs(c1_iv * a_k) * (R ** (3 * K)) + abs(c2_iv * b_k) * (R ** (3 * K + 1))) * 2
             drem_iv_u = (abs(c1_iv * a_k) * (3 * K) * (R ** (3 * K - 1)) + abs(c2_iv * b_k) * (3 * K + 1) * (R ** (3 * K))) * 2
             rem_b, drem_b = mp.mpf(rem_iv_u.b), mp.mpf(drem_iv_u.b)
